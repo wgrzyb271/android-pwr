@@ -1,43 +1,19 @@
-# Projekt 1: Jetpack Compose – Kalkulator BMI
+# Kalkulator BMI – Projekt 1 (Jetpack Compose)
 
-Programowanie mobilne – Android, Politechnika Wrocławska.
+Programowanie mobilne – Android, PWr
+Autor: Wojciech Grzybowski
 
-Aplikacja napisana w całości w **Jetpack Compose** (Kotlin, Material 3, Navigation Compose).
+Prosta aplikacja w Jetpack Compose, która liczy BMI.
 
-## Ekrany
+Ekrany:
+1. Start – tytuł projektu, autor, przycisk "Rozpocznij"
+2. Formularz – imię, wzrost i waga (przyciski - / +), przycisk "Oblicz BMI"
+3. Wynik – BMI i kategoria
+4. Porady – lista porad do odhaczenia
 
-| # | Ekran | Co robi |
-|---|-------|---------|
-| 1 | `StartScreen` | Ekran startowy: tytuł projektu, imię i nazwisko autora, opis. Przycisk „Rozpocznij”. |
-| 2 | `FormScreen` | Formularz: imię użytkownika, wzrost i waga (suwaki + przyciski −/+). Walidacja i przycisk „Oblicz BMI”. |
-| 3 | `ResultScreen` | Odbiera imię, wzrost i wagę, liczy BMI, pokazuje kategorię i animowaną kolorową skalę (Canvas). |
-| 4 | `TipsScreen` | Odbiera imię i BMI, wyświetla porady dla kategorii; porady można odhaczać kliknięciem. |
-
-## Wymagania z zajęć
-
-- **3.0** – Jetpack Compose + reakcja na przyciski (walidacja formularza, −/+, suwaki, odhaczanie porad).
-- **4.0** – 4 różne ekrany (`screens/`).
-- **5.0** – przekazywanie danych między ekranami: argumenty tras w `NavHost`
-  (`result/{name}/{height}/{weight}` → `tips/{name}/{bmi}`), zob. `AppNavigation.kt`.
-
-## Struktura
-
-```
-app/src/main/java/pl/pwr/bmicompose/
-├── MainActivity.kt      – setContent { AppNavigation() }
-├── AppNavigation.kt     – NavHost, trasy i argumenty
-├── Bmi.kt               – obliczanie BMI + kategorie (enum)
-├── screens/             – 4 ekrany (@Composable)
-└── ui/theme/Theme.kt    – motyw Material 3
-```
-
-## Uruchomienie
-
-Otwórz folder w Android Studio i uruchom konfigurację `app`, albo:
-
-```
-./gradlew installDebug
-```
+Dane między ekranami są przekazywane przez argumenty w nawigacji (Navigation Compose):
+- formularz -> wynik: imię, wzrost, waga
+- wynik -> porady: imię, bmi
 
 ## Zrzuty ekranu
 

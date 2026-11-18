@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +29,6 @@ const val AUTHOR_FIRST_NAME = "Wojciech"
 const val AUTHOR_LAST_NAME = "Grzybowski"
 const val PROJECT_TITLE = "Projekt 1: Jetpack Compose – Kalkulator BMI"
 
-/** Ekran 1: ekran startowy z danymi autora i tytułem projektu. */
 @Composable
 fun StartScreen(onStartClick: () -> Unit) {
     Column(
@@ -62,21 +60,14 @@ fun StartScreen(onStartClick: () -> Unit) {
 
         Spacer(Modifier.height(24.dp))
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text("Autor", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("$AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(12.dp))
-                Text("O projekcie", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text(
-                    "Aplikacja oblicza wskaźnik BMI na podstawie wzrostu i wagi, " +
-                        "pokazuje kategorię wyniku i podpowiada, co warto zmienić.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(Modifier.height(12.dp))
-                Text("Programowanie mobilne – Android, Politechnika Wrocławska", style = MaterialTheme.typography.bodySmall)
-            }
-        }
+        Text("Autor", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("$AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "Aplikacja oblicza BMI na podstawie wzrostu i wagi oraz pokazuje proste porady.",
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center
+        )
 
         Spacer(Modifier.height(32.dp))
 
