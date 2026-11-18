@@ -7,7 +7,7 @@ Prosta aplikacja w Jetpack Compose, która liczy BMI.
 
 Ekrany:
 1. Start – tytuł projektu, autor, przycisk "Rozpocznij"
-2. Formularz – imię, wzrost i waga (przyciski - / +), przycisk "Oblicz BMI"
+2. Formularz – imię, wzrost i waga (suwaki), przycisk "Oblicz BMI"
 3. Wynik – BMI i kategoria
 4. Porady – lista porad do odhaczenia
 

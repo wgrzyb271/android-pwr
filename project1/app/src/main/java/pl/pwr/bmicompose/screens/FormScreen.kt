@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pl.pwr.bmicompose.ui.theme.BmiComposeTheme
+import kotlin.math.roundToInt
 
 @Composable
 fun FormScreen(
@@ -89,16 +91,15 @@ private fun NumberPicker(
     max: Int,
     onChange: (Int) -> Unit
 ) {
-    Text(label, style = MaterialTheme.typography.titleMedium)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Button(onClick = { onChange((value - 1).coerceAtLeast(min)) }) { Text("-") }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         Text("$value $unit", fontWeight = FontWeight.Bold)
-        Button(onClick = { onChange((value + 1).coerceAtMost(max)) }) { Text("+") }
     }
+    Slider(
+        value = value.toFloat(),
+        onValueChange = { onChange(it.roundToInt()) },
+        valueRange = min.toFloat()..max.toFloat()
+    )
 }
 
 @Preview(showBackground = true)
