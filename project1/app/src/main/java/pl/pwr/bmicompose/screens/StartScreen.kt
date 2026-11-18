@@ -26,9 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import pl.pwr.bmicompose.ui.theme.BmiComposeTheme
 
-// >>> UZUPEŁNIJ SWOIMI DANYMI <<<
-const val AUTHOR_FIRST_NAME = "Imię"
-const val AUTHOR_LAST_NAME = "Nazwisko"
+const val AUTHOR_FIRST_NAME = "Wojciech"
+const val AUTHOR_LAST_NAME = "Grzybowski"
 const val PROJECT_TITLE = "Projekt 1: Jetpack Compose – Kalkulator BMI"
 
 /** Ekran 1: ekran startowy z danymi autora i tytułem projektu. */
