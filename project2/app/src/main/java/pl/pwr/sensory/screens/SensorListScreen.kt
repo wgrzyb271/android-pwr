@@ -85,13 +85,15 @@ private fun SensorRow(entry: SensorEntry, available: Boolean, onClick: () -> Uni
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Text(
             entry.number,
             style = MaterialTheme.typography.labelMedium,
             color = Orange,
-            modifier = Modifier.width(36.dp)
+            modifier = Modifier
+                .width(36.dp)
+                .padding(top = 6.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.titleLarge)
@@ -106,6 +108,6 @@ private fun SensorRow(entry: SensorEntry, available: Boolean, onClick: () -> Uni
                 )
             }
         }
-        Text(">", style = MaterialTheme.typography.titleLarge, color = Gray)
+        Text(">", style = MaterialTheme.typography.labelMedium, color = Gray, modifier = Modifier.padding(top = 6.dp))
     }
 }

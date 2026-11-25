@@ -25,6 +25,8 @@ Cały odczyt jest w jednej funkcji `rememberSensorValues()` w `sensors/SensorRea
 
 Te sensory nie wymagają żadnych uprawnień w manifeście.
 
+Ekran jest zablokowany w pionie (`screenOrientation="portrait"`), bo kompas i wykresy liczą się względem osi telefonu.
+
 ## Testowanie na emulatorze
 
 Extended controls → Virtual sensors, albo z terminala:

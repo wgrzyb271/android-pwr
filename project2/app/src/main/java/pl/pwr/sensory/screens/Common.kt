@@ -71,7 +71,7 @@ fun SensorScreenLayout(
 
 // jeden wiersz z odczytem, np. "OS X   +9,81 m/s2"
 @Composable
-fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) {
+fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null, small: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,9 +87,15 @@ fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) 
             Spacer(Modifier.width(10.dp))
         }
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+        // small = mniej wazna wartosc (np. maksimum), mniejsza i szara
         Text(
             text = "%+8.2f".format(value),
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
+            style = if (small) {
+                MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+            } else {
+                MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
+            },
+            color = if (small) Gray else MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.width(8.dp))
         Text(unit, style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.width(44.dp))

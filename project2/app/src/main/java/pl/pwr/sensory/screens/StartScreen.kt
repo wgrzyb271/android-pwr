@@ -60,9 +60,9 @@ fun StartScreen(onStartClick: () -> Unit) {
             shape = MaterialTheme.shapes.small,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(52.dp)
         ) {
-            Text("Dalej", style = MaterialTheme.typography.titleMedium)
+            Text("DALEJ", style = MaterialTheme.typography.labelMedium)
         }
     }
 }

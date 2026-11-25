@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -80,21 +81,24 @@ fun LightScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .height(360.dp)
         ) {
+            // padding, zeby podpisy najwyzszej i najnizszej kreski zmiescily sie nad/pod skala
             LuxMeter(
                 lux = lux,
                 modifier = Modifier
                     .width(64.dp)
                     .fillMaxHeight()
+                    .padding(vertical = 14.dp)
             )
             Spacer(Modifier.width(8.dp))
             ReferenceScale(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .padding(vertical = 14.dp)
             )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(32.dp))
         Text(
             "Skala jest logarytmiczna, każda kreska to 10 razy więcej światła. " +
                 "Zakryj palcem górę telefonu (obok aparatu), a wartość spadnie.",
@@ -158,13 +162,8 @@ private fun ReferenceScale(modifier: Modifier) {
 
             val valueLayout = textMeasurer.measure("$value lx", valueStyle)
             val nameLayout = textMeasurer.measure(name, nameStyle)
-            val textHeight = valueLayout.size.height + nameLayout.size.height
-            // gorny opis pod kreska, dolny nad kreska, reszta na srodku kreski
-            val top = when (i) {
-                MAX_DECADES -> y
-                0 -> y - textHeight
-                else -> y - valueLayout.size.height / 2f
-            }
+            // wartosc na wysokosci kreski, opis pod nia
+            val top = y - valueLayout.size.height / 2f
             drawText(valueLayout, topLeft = Offset(18.dp.toPx(), top))
             drawText(nameLayout, topLeft = Offset(18.dp.toPx(), top + valueLayout.size.height))
         }

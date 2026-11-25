@@ -38,6 +38,8 @@ import kotlin.math.sqrt
 private const val HISTORY_SIZE = 200 // ile ostatnich probek widac na wykresie
 private const val RANGE = 20f // zakres osi Y: od -20 do +20 m/s^2
 
+private val GUTTER = 28.dp // pasek po prawej na podpisy osi, zeby nie zaslanialy wykresu
+
 private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
 
 @Composable
@@ -98,9 +100,10 @@ private fun DrawScope.valueToY(value: Float): Float {
 }
 
 private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
+    val plotWidth = size.width - GUTTER.toPx()
     // pionowe linie co 50 probek, jak na papierze milimetrowym
     for (i in 0..HISTORY_SIZE step 50) {
-        val x = i * size.width / HISTORY_SIZE
+        val x = i * plotWidth / HISTORY_SIZE
         drawLine(LightGray, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
     }
     // poziome linie co 10 m/s^2, linia zera ciemniejsza
@@ -108,7 +111,7 @@ private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
         val y = valueToY(v.toFloat())
         drawLine(if (v == 0) Gray else LightGray, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
 
-        // podpis po prawej nad linia (dla +20 pod linia, zeby nie wyszedl poza wykres)
+        // podpis w pasku po prawej (dla +20 pod linia, zeby nie wyszedl poza wykres)
         val label = textMeasurer.measure(if (v > 0) "+$v" else "$v", axisLabelStyle)
         val labelY = if (v == 20) y + 2.dp.toPx() else y - label.size.height - 2.dp.toPx()
         drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), labelY))
@@ -117,11 +120,12 @@ private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
 
 private fun DrawScope.drawHistory(history: List<FloatArray>, axis: Int, color: Color) {
     if (history.size < 2) return
-    val stepX = size.width / (HISTORY_SIZE - 1)
+    val plotWidth = size.width - GUTTER.toPx()
+    val stepX = plotWidth / (HISTORY_SIZE - 1)
     val path = Path()
     history.forEachIndexed { i, sample ->
         // najnowsza probka zawsze przy prawej krawedzi, starsze uciekaja w lewo
-        val x = size.width - (history.size - 1 - i) * stepX
+        val x = plotWidth - (history.size - 1 - i) * stepX
         val y = valueToY(sample[axis])
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }

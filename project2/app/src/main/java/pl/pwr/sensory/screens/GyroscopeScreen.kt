@@ -86,7 +86,7 @@ private fun AxisBar(label: String, value: Float, peak: Float, color: Color) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.titleMedium)
         ReadoutRow("TERAZ", value, "rad/s")
-        ReadoutRow("MAKS.", peak, "rad/s")
+        ReadoutRow("MAKS.", peak, "rad/s", small = true)
         Spacer(Modifier.height(4.dp))
         Canvas(
             modifier = Modifier
