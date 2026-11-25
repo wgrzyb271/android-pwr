@@ -9,55 +9,52 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.pwr.sensory.sensors.hasSensor
 import pl.pwr.sensory.sensors.rememberSensorValues
-import pl.pwr.sensory.ui.theme.AxisX
-import pl.pwr.sensory.ui.theme.AxisY
-import pl.pwr.sensory.ui.theme.AxisZ
-import pl.pwr.sensory.ui.theme.InkMuted
-import pl.pwr.sensory.ui.theme.Rule
+import pl.pwr.sensory.ui.theme.ColorX
+import pl.pwr.sensory.ui.theme.ColorY
+import pl.pwr.sensory.ui.theme.ColorZ
+import pl.pwr.sensory.ui.theme.Gray
+import pl.pwr.sensory.ui.theme.LightGray
 import kotlin.math.sqrt
 
 private const val HISTORY_SIZE = 200 // ile ostatnich probek widac na wykresie
 private const val RANGE = 20f // zakres osi Y: od -20 do +20 m/s^2
 
-private val AxisLabelStyle = TextStyle(color = InkMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
 
 @Composable
 fun AccelerometerScreen(onBack: () -> Unit) {
-    val values = rememberSensorValues(Sensor.TYPE_ACCELEROMETER)
-    val available = hasSensor(LocalContext.current, Sensor.TYPE_ACCELEROMETER)
+    val context = LocalContext.current
+    val available = remember { hasSensor(context, Sensor.TYPE_ACCELEROMETER) }
 
     // historia probek do wykresu, kazda probka to [x, y, z]
     val history = remember { mutableStateListOf<FloatArray>() }
-    LaunchedEffect(values) {
-        if (values != null) {
-            history.add(values)
-            if (history.size > HISTORY_SIZE) history.removeAt(0)
-        }
-    }
+    val values = rememberSensorValues(Sensor.TYPE_ACCELEROMETER, onSample = { sample ->
+        history.add(sample)
+        if (history.size > HISTORY_SIZE) history.removeAt(0)
+    })
 
     SensorScreenLayout(
-        number = "01 / 04",
         title = "Akcelerometr",
-        sensorName = "Sensor.TYPE_ACCELEROMETER · m/s²",
+        sensorName = "Sensor.TYPE_ACCELEROMETER, m/s²",
         onBack = onBack
     ) {
         if (values == null) {
@@ -72,24 +69,24 @@ fun AccelerometerScreen(onBack: () -> Unit) {
                 .height(260.dp)
         ) {
             drawGrid(textMeasurer)
-            drawLine(history, 0, AxisX)
-            drawLine(history, 1, AxisY)
-            drawLine(history, 2, AxisZ)
+            drawHistory(history, 0, ColorX)
+            drawHistory(history, 1, ColorY)
+            drawHistory(history, 2, ColorZ)
         }
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("OŚ X", values[0], "m/s²", AxisX)
-        ReadoutRow("OŚ Y", values[1], "m/s²", AxisY)
-        ReadoutRow("OŚ Z", values[2], "m/s²", AxisZ)
-        HorizontalDivider(color = Rule)
+        ReadoutRow("OŚ X", values[0], "m/s²", ColorX)
+        ReadoutRow("OŚ Y", values[1], "m/s²", ColorY)
+        ReadoutRow("OŚ Z", values[2], "m/s²", ColorZ)
+        HorizontalDivider(color = LightGray)
         val total = sqrt(values[0] * values[0] + values[1] * values[1] + values[2] * values[2])
-        ReadoutRow("|a| WYPADKOWE", total, "m/s²")
+        ReadoutRow("WYPADKOWE", total, "m/s²")
 
         Spacer(Modifier.height(12.dp))
         Text(
-            "Telefon leżący na stole pokazuje ok. 9,81 na osi Z – to przyspieszenie ziemskie. Potrząśnij telefonem, żeby zobaczyć skoki.",
+            "Na płasko oś Z pokazuje ok. 9,81, czyli przyspieszenie ziemskie. Potrząśnij telefonem, żeby zobaczyć skoki.",
             style = MaterialTheme.typography.bodyMedium,
-            color = InkMuted
+            color = Gray
         )
     }
 }
@@ -101,29 +98,32 @@ private fun DrawScope.valueToY(value: Float): Float {
 }
 
 private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
-    // linie co 10 m/s^2, linia zera grubsza
-    for (v in listOf(-20f, -10f, 0f, 10f, 20f)) {
-        val y = valueToY(v)
-        drawLine(
-            color = if (v == 0f) InkMuted else Rule,
-            start = Offset(0f, y),
-            end = Offset(size.width, y),
-            strokeWidth = 1.dp.toPx()
-        )
-        val label = if (v > 0) "+${v.toInt()}" else "${v.toInt()}"
-        val labelY = (y + 2.dp.toPx()).coerceAtMost(size.height - 14.dp.toPx())
-        drawText(textMeasurer, label, topLeft = Offset(4.dp.toPx(), labelY), style = AxisLabelStyle)
+    // pionowe linie co 50 probek, jak na papierze milimetrowym
+    for (i in 0..HISTORY_SIZE step 50) {
+        val x = i * size.width / HISTORY_SIZE
+        drawLine(LightGray, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+    }
+    // poziome linie co 10 m/s^2, linia zera ciemniejsza
+    for (v in listOf(-20, -10, 0, 10, 20)) {
+        val y = valueToY(v.toFloat())
+        drawLine(if (v == 0) Gray else LightGray, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+
+        // podpis po prawej nad linia (dla +20 pod linia, zeby nie wyszedl poza wykres)
+        val label = textMeasurer.measure(if (v > 0) "+$v" else "$v", axisLabelStyle)
+        val labelY = if (v == 20) y + 2.dp.toPx() else y - label.size.height - 2.dp.toPx()
+        drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), labelY))
     }
 }
 
-private fun DrawScope.drawLine(history: List<FloatArray>, axis: Int, color: Color) {
+private fun DrawScope.drawHistory(history: List<FloatArray>, axis: Int, color: Color) {
     if (history.size < 2) return
     val stepX = size.width / (HISTORY_SIZE - 1)
     val path = Path()
     history.forEachIndexed { i, sample ->
-        val x = i * stepX
+        // najnowsza probka zawsze przy prawej krawedzi, starsze uciekaja w lewo
+        val x = size.width - (history.size - 1 - i) * stepX
         val y = valueToY(sample[axis])
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
-    drawPath(path, color, style = Stroke(width = 2.dp.toPx()))
+    drawPath(path, color, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
 }

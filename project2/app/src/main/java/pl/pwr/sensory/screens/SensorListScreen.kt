@@ -16,13 +16,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import pl.pwr.sensory.sensors.hasSensor
-import pl.pwr.sensory.ui.theme.InkMuted
-import pl.pwr.sensory.ui.theme.Signal
+import pl.pwr.sensory.ui.theme.Gray
+import pl.pwr.sensory.ui.theme.Orange
 
 // jeden wpis = jeden ekran w aplikacji
 data class SensorEntry(
@@ -37,13 +38,15 @@ data class SensorEntry(
 val sensorEntries = listOf(
     SensorEntry("01", "Akcelerometr", Sensor.TYPE_ACCELEROMETER, "TYPE_ACCELEROMETER", "wykres przebiegu X/Y/Z", "accelerometer"),
     SensorEntry("02", "Magnetometr", Sensor.TYPE_MAGNETIC_FIELD, "TYPE_MAGNETIC_FIELD", "kompas", "compass"),
-    SensorEntry("03", "Czujnik światła", Sensor.TYPE_LIGHT, "TYPE_LIGHT", "miernik w skali log", "light"),
+    SensorEntry("03", "Czujnik światła", Sensor.TYPE_LIGHT, "TYPE_LIGHT", "miernik w skali logarytmicznej", "light"),
     SensorEntry("04", "Żyroskop", Sensor.TYPE_GYROSCOPE, "TYPE_GYROSCOPE", "słupki prędkości obrotu", "gyroscope"),
 )
 
 @Composable
 fun SensorListScreen(onOpen: (route: String) -> Unit) {
     val context = LocalContext.current
+    // sprawdzane raz, a nie przy kazdym odswiezeniu ekranu
+    val available = remember { sensorEntries.map { hasSensor(context, it.sensorType) } }
 
     Column(
         modifier = Modifier
@@ -53,15 +56,14 @@ fun SensorListScreen(onOpen: (route: String) -> Unit) {
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("CZUJNIKI", style = MaterialTheme.typography.labelMedium, color = InkMuted)
         Text("Wybierz sensor", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
 
-        for (entry in sensorEntries) {
+        sensorEntries.forEachIndexed { i, entry ->
             SensorRow(
                 entry = entry,
-                available = hasSensor(context, entry.sensorType),
+                available = available[i],
                 onClick = { onOpen(entry.route) }
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
@@ -69,9 +71,9 @@ fun SensorListScreen(onOpen: (route: String) -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         Text(
-            "Lista pochodzi z SensorManager.getDefaultSensor(). Ekrany bez sensora też się otworzą, ale pokażą komunikat.",
+            "Dostępność sprawdzam przez SensorManager.getDefaultSensor(). Ekran sensora, którego brakuje, pokaże tylko komunikat.",
             style = MaterialTheme.typography.bodyMedium,
-            color = InkMuted
+            color = Gray
         )
     }
 }
@@ -83,27 +85,27 @@ private fun SensorRow(entry: SensorEntry, available: Boolean, onClick: () -> Uni
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 18.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             entry.number,
             style = MaterialTheme.typography.labelMedium,
-            color = Signal,
-            modifier = Modifier
-                .width(36.dp)
-                .padding(top = 4.dp)
+            color = Orange,
+            modifier = Modifier.width(36.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.titleLarge)
-            Text(entry.visualization, style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+            Text(entry.visualization, style = MaterialTheme.typography.bodyMedium, color = Gray)
             Spacer(Modifier.height(6.dp))
-            Text(entry.typeName, style = MaterialTheme.typography.labelSmall, color = InkMuted)
+            Row {
+                Text(entry.typeName, style = MaterialTheme.typography.labelSmall, color = Gray)
+                Text(
+                    text = if (available) "  (ok)" else "  (brak w telefonie)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (available) Gray else Orange
+                )
+            }
         }
-        Text(
-            text = if (available) "jest" else "brak",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (available) MaterialTheme.colorScheme.onBackground else Signal,
-            modifier = Modifier.padding(top = 4.dp)
-        )
+        Text(">", style = MaterialTheme.typography.titleLarge, color = Gray)
     }
 }

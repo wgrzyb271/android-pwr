@@ -2,7 +2,6 @@ package pl.pwr.sensory.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -23,15 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import pl.pwr.sensory.ui.theme.InkMuted
+import pl.pwr.sensory.ui.theme.Gray
 
-/**
- * Wspolny uklad ekranu z sensorem: pasek z powrotem, tytul, nazwa sensora z API i zawartosc.
- */
+// wspolny uklad ekranu z sensorem: powrot, tytul, nazwa sensora z API i zawartosc pod spodem
 @Composable
 fun SensorScreenLayout(
-    number: String,
     title: String,
     sensorName: String,
     onBack: () -> Unit,
@@ -43,22 +41,24 @@ fun SensorScreenLayout(
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
     ) {
-        Text(
-            text = "← Wróć",
-            style = MaterialTheme.typography.bodyLarge,
+        // przycisk powrotu - min. 48dp wysokosci, zeby latwo bylo trafic palcem
+        Row(
             modifier = Modifier
+                .heightIn(min = 48.dp)
                 .clickable(onClick = onBack)
-                .padding(horizontal = 24.dp, vertical = 16.dp)
-        )
+                .padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("< WRÓĆ DO LISTY", style = MaterialTheme.typography.labelMedium, color = Gray)
+        }
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-            Text(number, style = MaterialTheme.typography.labelMedium, color = InkMuted)
             Text(title, style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(4.dp))
-            Text(sensorName, style = MaterialTheme.typography.labelSmall, color = InkMuted)
+            Text(sensorName, style = MaterialTheme.typography.labelSmall, color = Gray)
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
         }
-        // przewijanie, bo na malych ekranach wykres + odczyty moga sie nie zmiescic
+        // przewijanie, bo na mniejszych telefonach wszystko sie nie zmiesci
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -69,7 +69,7 @@ fun SensorScreenLayout(
     }
 }
 
-/** Jeden wiersz z odczytem: kolorowy znacznik, etykieta, wartosc i jednostka. */
+// jeden wiersz z odczytem, np. "OS X   +9,81 m/s2"
 @Composable
 fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) {
     Row(
@@ -89,30 +89,36 @@ fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) 
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
         Text(
             text = "%+8.2f".format(value),
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = MaterialTheme.typography.labelMedium.fontFamily)
+            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
         )
         Spacer(Modifier.width(8.dp))
-        Text(unit, style = MaterialTheme.typography.labelSmall, color = InkMuted, modifier = Modifier.width(44.dp))
+        Text(unit, style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.width(44.dp))
     }
 }
 
-/** Komunikat, gdy telefon nie ma danego sensora albo dane jeszcze nie przyszly. */
+// komunikat, gdy telefon nie ma sensora albo dane jeszcze nie przyszly
 @Composable
 fun NoDataMessage(hasSensor: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(vertical = 48.dp)
     ) {
         if (hasSensor) {
-            Text("Czekam na dane z sensora…", style = MaterialTheme.typography.titleMedium)
+            Text("Czekam na dane z sensora...", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Niektóre sensory (np. światła) wysyłają dane dopiero, gdy wartość się zmieni.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Gray
+            )
         } else {
             Text("Ten telefon nie ma tego sensora.", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
             Text(
-                "SensorManager.getDefaultSensor() zwrócił null. Wróć do listy i wybierz inny czujnik.",
+                "getDefaultSensor() zwrócił null. Wróć do listy i wybierz inny.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = InkMuted
+                color = Gray
             )
         }
     }

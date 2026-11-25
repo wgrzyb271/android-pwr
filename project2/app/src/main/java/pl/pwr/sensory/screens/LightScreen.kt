@@ -2,7 +2,6 @@ package pl.pwr.sensory.screens
 
 import android.hardware.Sensor
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,45 +11,50 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.pwr.sensory.sensors.hasSensor
 import pl.pwr.sensory.sensors.rememberSensorValues
-import pl.pwr.sensory.ui.theme.Ink
-import pl.pwr.sensory.ui.theme.InkMuted
-import pl.pwr.sensory.ui.theme.Rule
-import pl.pwr.sensory.ui.theme.Signal
+import pl.pwr.sensory.ui.theme.Black
+import pl.pwr.sensory.ui.theme.Gray
+import pl.pwr.sensory.ui.theme.Orange
 import kotlin.math.log10
 
-private const val MAX_DECADES = 5f // skala od 1 lx do 100 000 lx = 5 dekad
+private const val MAX_DECADES = 5 // skala od 1 lx do 100000 lx = 5 razy po 10
 
-// przykladowe poziomy oswietlenia (lx) do porownania
+// przykladowe poziomy oswietlenia, po jednym na kazda kreske skali
 private val references = listOf(
-    1f to "świeca z bliska",
-    50f to "pokój wieczorem",
-    500f to "biuro",
-    10_000f to "pochmurny dzień",
-    100_000f to "pełne słońce"
+    "1" to "świeca z bliska",
+    "10" to "zmierzch",
+    "100" to "pokój wieczorem",
+    "1 000" to "biuro",
+    "10 000" to "pochmurny dzień",
+    "100 000" to "pełne słońce"
 )
 
 @Composable
 fun LightScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val available = remember { hasSensor(context, Sensor.TYPE_LIGHT) }
     val values = rememberSensorValues(Sensor.TYPE_LIGHT)
-    val available = hasSensor(LocalContext.current, Sensor.TYPE_LIGHT)
 
     SensorScreenLayout(
-        number = "03 / 04",
         title = "Światło",
-        sensorName = "Sensor.TYPE_LIGHT · lx",
+        sensorName = "Sensor.TYPE_LIGHT, lx",
         onBack = onBack
     ) {
         if (values == null) {
@@ -61,8 +65,14 @@ fun LightScreen(onBack: () -> Unit) {
         // ten sensor zwraca tylko jedna wartosc: natezenie swiatla w luksach
         val lux = values[0]
 
-        Text("%,.0f lx".format(lux).replace(',', ' '), style = MaterialTheme.typography.displayMedium)
-        Text(describeLight(lux), style = MaterialTheme.typography.titleMedium, color = InkMuted)
+        Text(
+            buildAnnotatedString {
+                append("%.0f".format(lux))
+                withStyle(SpanStyle(fontSize = 20.sp, color = Gray)) { append(" lx") }
+            },
+            style = MaterialTheme.typography.displayMedium
+        )
+        Text(describeLight(lux), style = MaterialTheme.typography.titleMedium, color = Gray)
         Spacer(Modifier.height(24.dp))
 
         Row(
@@ -73,10 +83,10 @@ fun LightScreen(onBack: () -> Unit) {
             LuxMeter(
                 lux = lux,
                 modifier = Modifier
-                    .width(56.dp)
+                    .width(64.dp)
                     .fillMaxHeight()
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
             ReferenceScale(
                 modifier = Modifier
                     .weight(1f)
@@ -86,15 +96,15 @@ fun LightScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         Text(
-            "Skala jest logarytmiczna: każda kreska to 10 razy więcej światła. " +
-                "Zakryj palcem górę telefonu (obok aparatu), żeby zobaczyć spadek.",
+            "Skala jest logarytmiczna, każda kreska to 10 razy więcej światła. " +
+                "Zakryj palcem górę telefonu (obok aparatu), a wartość spadnie.",
             style = MaterialTheme.typography.bodyMedium,
-            color = InkMuted
+            color = Gray
         )
     }
 }
 
-// pozycja 0..1 na skali logarytmicznej
+// pozycja 0..1 na skali logarytmicznej: 1 lx -> 0, 10 lx -> 0.2, 100 lx -> 0.4 ...
 private fun luxToFraction(lux: Float): Float =
     (log10(lux.coerceAtLeast(1f)) / MAX_DECADES).coerceIn(0f, 1f)
 
@@ -106,40 +116,57 @@ private fun describeLight(lux: Float): String = when {
     else -> "bezpośrednie słońce"
 }
 
-/** Pionowy slupek wypelniony od dolu jak termometr. */
+// pionowy slupek wypelniony od dolu jak termometr + pomaranczowa wskazowka na poziomie odczytu
 @Composable
 private fun LuxMeter(lux: Float, modifier: Modifier) {
     Canvas(modifier = modifier) {
-        val fill = luxToFraction(lux) * size.height
-        drawRect(Signal, topLeft = Offset(0f, size.height - fill), size = Size(size.width, fill))
-        drawRect(Ink, style = Stroke(1.5.dp.toPx()))
+        val barWidth = size.width - 12.dp.toPx() // po prawej miejsce na wskazowke
+        val levelY = size.height - luxToFraction(lux) * size.height
 
-        // kreski co jedna dekade (1, 10, 100 ...)
-        for (decade in 1 until MAX_DECADES.toInt()) {
-            val y = size.height - decade / MAX_DECADES * size.height
-            drawLine(Ink, Offset(0f, y), Offset(size.width * 0.3f, y), 1.dp.toPx())
+        drawRect(Black.copy(alpha = 0.12f), topLeft = Offset(0f, levelY), size = Size(barWidth, size.height - levelY))
+        drawRect(Black, size = Size(barWidth, size.height), style = Stroke(1.5.dp.toPx()))
+
+        // kreski co 10x (1, 10, 100 ...)
+        for (decade in 1 until MAX_DECADES) {
+            val y = size.height - decade.toFloat() / MAX_DECADES * size.height
+            drawLine(Black, Offset(0f, y), Offset(barWidth * 0.3f, y), 1.dp.toPx())
         }
+
+        // linia poziomu i trojkat
+        drawLine(Orange, Offset(0f, levelY), Offset(barWidth, levelY), 2.dp.toPx())
+        val pointer = Path().apply {
+            moveTo(barWidth, levelY)
+            lineTo(size.width, levelY - 7.dp.toPx())
+            lineTo(size.width, levelY + 7.dp.toPx())
+            close()
+        }
+        drawPath(pointer, Orange)
     }
 }
 
-/** Opisy po prawej stronie slupka, na tej samej wysokosci co wartosc w luksach. */
+// opisy obok slupka, na wysokosci odpowiedniej kreski
 @Composable
 private fun ReferenceScale(modifier: Modifier) {
     val textMeasurer = rememberTextMeasurer()
-    val valueStyle = TextStyle(fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Ink)
-    val nameStyle = TextStyle(fontSize = 13.sp, color = InkMuted)
+    val valueStyle = TextStyle(fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Black)
+    val nameStyle = TextStyle(fontSize = 13.sp, color = Gray)
 
     Canvas(modifier = modifier) {
-        for ((lux, name) in references) {
-            val y = size.height - luxToFraction(lux) * size.height
-            drawLine(Rule, Offset(0f, y), Offset(16.dp.toPx(), y), 1.dp.toPx())
+        references.forEachIndexed { i, (value, name) ->
+            val y = size.height - i.toFloat() / MAX_DECADES * size.height
+            drawLine(Black, Offset(0f, y), Offset(12.dp.toPx(), y), 1.dp.toPx())
 
-            val value = textMeasurer.measure("%,.0f".format(lux).replace(',', ' '), valueStyle)
-            val label = textMeasurer.measure(name, nameStyle)
-            // tekst przesuniety tak, zeby nie wychodzil poza gore i dol canvasu
-            val top = (y - value.size.height / 2f).coerceIn(0f, size.height - value.size.height - label.size.height)
-            drawText(value, topLeft = Offset(22.dp.toPx(), top))
-            drawText(label, topLeft = Offset(22.dp.toPx(), top + value.size.height))
+            val valueLayout = textMeasurer.measure("$value lx", valueStyle)
+            val nameLayout = textMeasurer.measure(name, nameStyle)
+            val textHeight = valueLayout.size.height + nameLayout.size.height
+            // gorny opis pod kreska, dolny nad kreska, reszta na srodku kreski
+            val top = when (i) {
+                MAX_DECADES -> y
+                0 -> y - textHeight
+                else -> y - valueLayout.size.height / 2f
+            }
+            drawText(valueLayout, topLeft = Offset(18.dp.toPx(), top))
+            drawText(nameLayout, topLeft = Offset(18.dp.toPx(), top + valueLayout.size.height))
         }
     }
 }

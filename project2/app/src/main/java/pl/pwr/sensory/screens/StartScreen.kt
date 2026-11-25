@@ -16,9 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import pl.pwr.sensory.ui.theme.InkMuted
+import pl.pwr.sensory.ui.theme.Gray
+import pl.pwr.sensory.ui.theme.Orange
 import pl.pwr.sensory.ui.theme.SensoryTheme
-import pl.pwr.sensory.ui.theme.Signal
 
 const val AUTHOR_FIRST_NAME = "Wojciech"
 const val AUTHOR_LAST_NAME = "Grzybowski"
@@ -33,35 +33,24 @@ fun StartScreen(onStartClick: () -> Unit) {
             .safeDrawingPadding()
             .padding(24.dp)
     ) {
-        Text(
-            "PROGRAMOWANIE MOBILNE – ANDROID",
-            style = MaterialTheme.typography.labelMedium,
-            color = InkMuted
-        )
-        Text("Politechnika Wrocławska", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+        Text("Programowanie mobilne - Android, PWr", style = MaterialTheme.typography.labelMedium, color = Gray)
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(64.dp))
 
-        Text(PROJECT_TITLE.uppercase(), style = MaterialTheme.typography.labelMedium, color = Signal)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Czujniki\nw telefonie",
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = MaterialTheme.typography.headlineLarge.fontSize * 1.3f,
-                lineHeight = MaterialTheme.typography.headlineLarge.lineHeight * 1.25f
-            )
-        )
+        Text(PROJECT_TITLE, style = MaterialTheme.typography.titleMedium, color = Orange)
+        Spacer(Modifier.height(4.dp))
+        Text("Czujniki w telefonie", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
         Text(
-            "Cztery ekrany, cztery sensory: akcelerometr, magnetometr, czujnik światła i żyroskop. " +
-                "Każdy pokazany inaczej – wykres, kompas, miernik i słupki.",
+            "Aplikacja pokazuje dane z akcelerometru, magnetometru, czujnika światła i żyroskopu. " +
+                "Każdy sensor ma osobny ekran.",
             style = MaterialTheme.typography.bodyLarge
         )
 
         Spacer(Modifier.height(32.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
         Spacer(Modifier.height(12.dp))
-        Text("AUTOR", style = MaterialTheme.typography.labelMedium, color = InkMuted)
+        Text("AUTOR", style = MaterialTheme.typography.labelMedium, color = Gray)
         Text("$AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleLarge)
 
         Spacer(Modifier.weight(1f))
@@ -73,7 +62,7 @@ fun StartScreen(onStartClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(56.dp)
         ) {
-            Text("Przejdź do czujników  →", style = MaterialTheme.typography.titleMedium)
+            Text("Dalej", style = MaterialTheme.typography.titleMedium)
         }
     }
 }
