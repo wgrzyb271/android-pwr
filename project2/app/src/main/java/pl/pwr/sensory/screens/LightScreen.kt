@@ -12,23 +12,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import pl.pwr.sensory.sensors.hasSensor
 import pl.pwr.sensory.sensors.rememberSensorValues
 import pl.pwr.sensory.ui.theme.Black
 import pl.pwr.sensory.ui.theme.Gray
@@ -36,6 +29,7 @@ import pl.pwr.sensory.ui.theme.Orange
 import kotlin.math.log10
 
 private const val MAX_DECADES = 5 // skala od 1 lx do 100000 lx = 5 razy po 10
+private val SCALE_PADDING = 14.dp // odstep nad i pod skala na podpisy skrajnych kresek
 
 // przykladowe poziomy oswietlenia, po jednym na kazda kreske skali
 private val references = listOf(
@@ -49,30 +43,21 @@ private val references = listOf(
 
 @Composable
 fun LightScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val available = remember { hasSensor(context, Sensor.TYPE_LIGHT) }
     val values = rememberSensorValues(Sensor.TYPE_LIGHT)
 
     SensorScreenLayout(
         title = "Światło",
         sensorName = "Sensor.TYPE_LIGHT, lx",
+        values = values,
         onBack = onBack
-    ) {
-        if (values == null) {
-            NoDataMessage(hasSensor = available)
-            return@SensorScreenLayout
-        }
-
+    ) { v ->
         // ten sensor zwraca tylko jedna wartosc: natezenie swiatla w luksach
-        val lux = values[0]
+        val lux = v[0]
 
-        Text(
-            buildAnnotatedString {
-                append("%.0f".format(lux))
-                withStyle(SpanStyle(fontSize = 20.sp, color = Gray)) { append(" lx") }
-            },
-            style = MaterialTheme.typography.displayMedium
-        )
+        Row {
+            Text("%.0f".format(lux), style = MaterialTheme.typography.displayMedium, modifier = Modifier.alignByBaseline())
+            Text(" lx", style = MaterialTheme.typography.titleLarge, color = Gray, modifier = Modifier.alignByBaseline())
+        }
         Text(describeLight(lux), style = MaterialTheme.typography.titleMedium, color = Gray)
         Spacer(Modifier.height(24.dp))
 
@@ -81,30 +66,24 @@ fun LightScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .height(360.dp)
         ) {
-            // padding, zeby podpisy najwyzszej i najnizszej kreski zmiescily sie nad/pod skala
             LuxMeter(
                 lux = lux,
                 modifier = Modifier
                     .width(64.dp)
                     .fillMaxHeight()
-                    .padding(vertical = 14.dp)
+                    .padding(vertical = SCALE_PADDING)
             )
             Spacer(Modifier.width(8.dp))
             ReferenceScale(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(vertical = 14.dp)
+                    .padding(vertical = SCALE_PADDING)
             )
         }
 
         Spacer(Modifier.height(32.dp))
-        Text(
-            "Skala jest logarytmiczna, każda kreska to 10 razy więcej światła. " +
-                "Zakryj palcem górę telefonu (obok aparatu), a wartość spadnie.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Gray
-        )
+        HintText("Skala jest logarytmiczna, każda kreska to 10 razy więcej światła. Zakryj palcem górę telefonu (obok aparatu), a wartość spadnie.")
     }
 }
 
@@ -130,13 +109,12 @@ private fun LuxMeter(lux: Float, modifier: Modifier) {
         drawRect(Black.copy(alpha = 0.12f), topLeft = Offset(0f, levelY), size = Size(barWidth, size.height - levelY))
         drawRect(Black, size = Size(barWidth, size.height), style = Stroke(1.5.dp.toPx()))
 
-        // kreski co 10x (1, 10, 100 ...)
+        // kreski co 10x (10, 100, 1000 ...)
         for (decade in 1 until MAX_DECADES) {
             val y = size.height - decade.toFloat() / MAX_DECADES * size.height
             drawLine(Black, Offset(0f, y), Offset(barWidth * 0.3f, y), 1.dp.toPx())
         }
 
-        // linia poziomu i trojkat
         drawLine(Orange, Offset(0f, levelY), Offset(barWidth, levelY), 2.dp.toPx())
         val pointer = Path().apply {
             moveTo(barWidth, levelY)
@@ -152,7 +130,7 @@ private fun LuxMeter(lux: Float, modifier: Modifier) {
 @Composable
 private fun ReferenceScale(modifier: Modifier) {
     val textMeasurer = rememberTextMeasurer()
-    val valueStyle = TextStyle(fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Black)
+    val valueStyle = MaterialTheme.typography.labelSmall.copy(color = Black)
     val nameStyle = TextStyle(fontSize = 13.sp, color = Gray)
 
     Canvas(modifier = modifier) {
@@ -160,12 +138,11 @@ private fun ReferenceScale(modifier: Modifier) {
             val y = size.height - i.toFloat() / MAX_DECADES * size.height
             drawLine(Black, Offset(0f, y), Offset(12.dp.toPx(), y), 1.dp.toPx())
 
-            val valueLayout = textMeasurer.measure("$value lx", valueStyle)
-            val nameLayout = textMeasurer.measure(name, nameStyle)
             // wartosc na wysokosci kreski, opis pod nia
+            val valueLayout = textMeasurer.measure("$value lx", valueStyle)
             val top = y - valueLayout.size.height / 2f
             drawText(valueLayout, topLeft = Offset(18.dp.toPx(), top))
-            drawText(nameLayout, topLeft = Offset(18.dp.toPx(), top + valueLayout.size.height))
+            drawText(textMeasurer.measure(name, nameStyle), topLeft = Offset(18.dp.toPx(), top + valueLayout.size.height))
         }
     }
 }

@@ -16,14 +16,15 @@ import pl.pwr.sensory.screens.StartScreen
 fun AppNavigation() {
     val navController = rememberNavController()
 
-    // dropUnlessResumed - klikniecie dziala tylko gdy ekran jest aktywny,
-    // inaczej szybkie podwojne klikniecie "Wroc" cofalo o dwa ekrany
+    // dropUnlessResumed - klikniecie dziala tylko, gdy ekran jest aktywny
+    // (bez tego szybkie podwojne "Wroc" cofalo o dwa ekrany)
     NavHost(navController = navController, startDestination = "start") {
         composable("start") {
             StartScreen(onStartClick = dropUnlessResumed { navController.navigate("list") })
         }
         composable("list") {
-            // route ekranu jest zapisana w liscie sensorow (SensorListScreen.kt)
+            // route kazdego ekranu jest zapisana w liscie sensorow (SensorListScreen.kt)
+            // sprawdzenie trasy - szybkie podwojne klikniecie nie otworzy dwoch ekranow naraz
             SensorListScreen(onOpen = { route ->
                 if (navController.currentDestination?.route == "list") navController.navigate(route)
             })

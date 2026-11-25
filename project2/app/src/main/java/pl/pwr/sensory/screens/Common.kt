@@ -27,13 +27,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import pl.pwr.sensory.ui.theme.Gray
 
-// wspolny uklad ekranu z sensorem: powrot, tytul, nazwa sensora z API i zawartosc pod spodem
+// Wspolny uklad dla 4 ekranow z sensorami.
+// Dopoki values == null, pokazuje komunikat "brak danych".
+// Gdy dane sa, wywoluje content(values) - ekran dostaje juz na pewno nie-nullowa tablice.
 @Composable
 fun SensorScreenLayout(
     title: String,
     sensorName: String,
+    values: FloatArray?,
     onBack: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.(values: FloatArray) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -41,7 +44,7 @@ fun SensorScreenLayout(
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
     ) {
-        // przycisk powrotu - min. 48dp wysokosci, zeby latwo bylo trafic palcem
+        // min. 48dp wysokosci, zeby latwo trafic palcem
         Row(
             modifier = Modifier
                 .heightIn(min = 48.dp)
@@ -56,22 +59,27 @@ fun SensorScreenLayout(
             Spacer(Modifier.height(4.dp))
             Text(sensorName, style = MaterialTheme.typography.labelSmall, color = Gray)
             Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         }
         // przewijanie, bo na mniejszych telefonach wszystko sie nie zmiesci
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            content = content
-        )
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+        ) {
+            if (values == null) {
+                NoDataMessage()
+            } else {
+                content(values)
+            }
+        }
     }
 }
 
-// jeden wiersz z odczytem, np. "OS X   +9,81 m/s2"
+// np. "OS X   +9,81 m/s2"
 @Composable
-fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null, small: Boolean = false) {
+fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,45 +95,23 @@ fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null, 
             Spacer(Modifier.width(10.dp))
         }
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-        // small = mniej wazna wartosc (np. maksimum), mniejsza i szara
-        Text(
-            text = "%+8.2f".format(value),
-            style = if (small) {
-                MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
-            } else {
-                MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
-            },
-            color = if (small) Gray else MaterialTheme.colorScheme.onBackground
-        )
+        Text("%+8.2f".format(value), style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace))
         Spacer(Modifier.width(8.dp))
         Text(unit, style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.width(44.dp))
     }
 }
 
-// komunikat, gdy telefon nie ma sensora albo dane jeszcze nie przyszly
+// szary tekst z opisem pod wykresem
 @Composable
-fun NoDataMessage(hasSensor: Boolean) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 48.dp)
-    ) {
-        if (hasSensor) {
-            Text("Czekam na dane z sensora...", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Niektóre sensory (np. światła) wysyłają dane dopiero, gdy wartość się zmieni.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Gray
-            )
-        } else {
-            Text("Ten telefon nie ma tego sensora.", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "getDefaultSensor() zwrócił null. Wróć do listy i wybierz inny.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Gray
-            )
-        }
+fun HintText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
+}
+
+@Composable
+private fun NoDataMessage() {
+    Column(modifier = Modifier.padding(vertical = 48.dp)) {
+        Text("Brak danych z sensora", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        HintText("Telefon może nie mieć tego sensora (sprawdź na liście). Czujnik światła wysyła dane dopiero, gdy jasność się zmieni.")
     }
 }

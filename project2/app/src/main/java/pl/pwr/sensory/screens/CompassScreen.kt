@@ -13,15 +13,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -29,50 +30,45 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import pl.pwr.sensory.sensors.hasSensor
 import pl.pwr.sensory.sensors.rememberSensorValues
 import pl.pwr.sensory.ui.theme.Black
 import pl.pwr.sensory.ui.theme.ColorX
 import pl.pwr.sensory.ui.theme.ColorY
 import pl.pwr.sensory.ui.theme.ColorZ
 import pl.pwr.sensory.ui.theme.Gray
-import pl.pwr.sensory.ui.theme.LightGray
 import pl.pwr.sensory.ui.theme.Orange
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+private val directionNames = listOf(
+    "północ", "pn.-wsch.", "wschód", "pd.-wsch.",
+    "południe", "pd.-zach.", "zachód", "pn.-zach."
+)
+
 @Composable
 fun CompassScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val available = remember { hasSensor(context, Sensor.TYPE_MAGNETIC_FIELD) }
+    val values = rememberSensorValues(Sensor.TYPE_MAGNETIC_FIELD)
 
     // wygladzony kierunek, zeby tarcza nie drgala przy kazdej probce
-    // NaN = jeszcze nie bylo zadnej probki
-    var heading by remember { mutableFloatStateOf(Float.NaN) }
-    val values = rememberSensorValues(Sensor.TYPE_MAGNETIC_FIELD, onSample = { sample ->
-        val target = headingFromMagnet(sample[0], sample[1])
-        if (heading.isNaN()) {
-            heading = target // pierwsza probka - od razu, bez animacji od 0
-        } else {
-            // roznica w zakresie -180..180, zeby przy przejsciu 359 -> 0 tarcza nie krecila sie dookola
-            val diff = ((target - heading + 540f) % 360f) - 180f
-            // przesuwamy sie tylko o 15% roznicy - im mniejsza liczba, tym plynniej (ale wolniej)
-            heading = (heading + diff * 0.15f + 360f) % 360f
+    var heading by remember { mutableFloatStateOf(0f) }
+    var firstSample by remember { mutableStateOf(true) }
+    LaunchedEffect(values) {
+        if (values != null) {
+            val target = headingFromMagnet(values[0], values[1])
+            // pierwsza probka od razu, potem plynnie
+            heading = if (firstSample) target else smooth(heading, target)
+            firstSample = false
         }
-    })
+    }
 
     SensorScreenLayout(
         title = "Kompas",
         sensorName = "Sensor.TYPE_MAGNETIC_FIELD, µT",
+        values = values,
         onBack = onBack
-    ) {
-        if (values == null || heading.isNaN()) {
-            NoDataMessage(hasSensor = available)
-            return@SensorScreenLayout
-        }
-
+    ) { v ->
         Row {
             Text(
                 "%03d°".format(heading.toInt()),
@@ -80,7 +76,7 @@ fun CompassScreen(onBack: () -> Unit) {
                 modifier = Modifier.alignByBaseline()
             )
             Text(
-                directionName(heading),
+                directionNames[((heading + 22.5f) / 45f).toInt() % 8],
                 style = MaterialTheme.typography.titleMedium,
                 color = Gray,
                 modifier = Modifier
@@ -99,19 +95,13 @@ fun CompassScreen(onBack: () -> Unit) {
         )
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("POLE X", values[0], "µT", ColorX)
-        ReadoutRow("POLE Y", values[1], "µT", ColorY)
-        ReadoutRow("POLE Z", values[2], "µT", ColorZ)
-        HorizontalDivider(color = LightGray)
-        val strength = sqrt(values[0] * values[0] + values[1] * values[1] + values[2] * values[2])
-        ReadoutRow("SIŁA POLA", strength, "µT")
+        ReadoutRow("POLE X", v[0], "µT", ColorX)
+        ReadoutRow("POLE Y", v[1], "µT", ColorY)
+        ReadoutRow("POLE Z", v[2], "µT", ColorZ)
+        HorizontalDivider()
+        ReadoutRow("SIŁA POLA", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "µT")
         Spacer(Modifier.height(12.dp))
-        Text(
-            "Pokazuje północ magnetyczną i działa dobrze tylko, gdy telefon leży płasko. " +
-                "Głośnik albo magnes obok zaburza odczyt.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Gray
-        )
+        HintText("Pokazuje północ magnetyczną i działa dobrze tylko, gdy telefon leży płasko. Głośnik albo magnes obok zaburza odczyt.")
     }
 }
 
@@ -119,90 +109,71 @@ fun CompassScreen(onBack: () -> Unit) {
 // Os Y telefonu idzie w strone gory ekranu, os X w prawo.
 // Gora telefonu na polnoc: pole jest wzdluz +Y (x=0, y>0) -> atan2(0, y) = 0 stopni.
 // Gora telefonu na wschod: polnoc jest po lewej, czyli pole wzdluz -X (x<0) -> atan2(-x, 0) = 90 stopni.
-fun headingFromMagnet(x: Float, y: Float): Float {
+private fun headingFromMagnet(x: Float, y: Float): Float {
     val degrees = Math.toDegrees(atan2(-x, y).toDouble()).toFloat()
-    return (degrees + 360f) % 360f
+    return degrees.mod(360f) // -90 -> 270
 }
 
-fun directionName(heading: Float): String {
-    val names = listOf(
-        "północ", "pn.-wsch.", "wschód", "pd.-wsch.",
-        "południe", "pd.-zach.", "zachód", "pn.-zach."
-    )
-    val index = ((heading + 22.5f) / 45f).toInt() % 8
-    return names[index]
+// Przesuwa wskazanie tylko o 15% w strone nowego kierunku - tarcza obraca sie plynnie.
+private fun smooth(old: Float, target: Float): Float {
+    // roznica w zakresie -180..180, zeby przy przejsciu 359 -> 0 nie krecic sie dookola
+    var diff = target - old
+    if (diff > 180) diff -= 360
+    if (diff < -180) diff += 360
+    return (old + diff * 0.15f).mod(360f)
 }
 
 @Composable
 private fun CompassDial(heading: Float, modifier: Modifier) {
     val textMeasurer = rememberTextMeasurer()
-    val letterStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace, color = Black)
-    val numberStyle = TextStyle(fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Gray)
+    val letterStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)
 
     Canvas(modifier = modifier) {
         val radius = size.minDimension / 2 - 14.dp.toPx() // miejsce na wskazowke nad tarcza
-        val c = center
 
-        drawCircle(Black, radius, c, style = Stroke(1.5.dp.toPx()))
+        drawCircle(Black, radius, center, style = Stroke(1.5.dp.toPx()))
 
         // cala tarcza obraca sie o -heading, wiec "N" zawsze wskazuje polnoc
-        rotate(-heading, c) {
+        rotate(-heading) {
             for (deg in 0 until 360 step 5) {
+                // kierunek od srodka do punktu na okregu (0 stopni = gora)
+                val angle = Math.toRadians(deg - 90.0)
+                val dir = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+
                 val length = when {
                     deg % 90 == 0 -> 22.dp.toPx()
                     deg % 30 == 0 -> 14.dp.toPx()
                     else -> 7.dp.toPx()
                 }
-                val angle = Math.toRadians(deg.toDouble() - 90)
-                val outer = Offset(c.x + radius * cos(angle).toFloat(), c.y + radius * sin(angle).toFloat())
-                val inner = Offset(
-                    c.x + (radius - length) * cos(angle).toFloat(),
-                    c.y + (radius - length) * sin(angle).toFloat()
-                )
                 drawLine(
                     color = if (deg == 0) Orange else Black,
-                    start = outer,
-                    end = inner,
+                    start = center + dir * radius,
+                    end = center + dir * (radius - length),
                     strokeWidth = if (deg % 30 == 0) 2.dp.toPx() else 1.dp.toPx()
                 )
 
-                // podpisy co 30 stopni, na 0/90/180/270 litery kierunkow
-                if (deg % 30 == 0) {
-                    val text = when (deg) {
-                        0 -> "N"
-                        90 -> "E"
-                        180 -> "S"
-                        270 -> "W"
-                        else -> deg.toString()
-                    }
-                    val style = when {
-                        deg == 0 -> letterStyle.copy(color = Orange)
-                        deg % 90 == 0 -> letterStyle
-                        else -> numberStyle
-                    }
-                    val layout = textMeasurer.measure(text, style)
-                    val textRadius = radius - 40.dp.toPx()
-                    val pos = Offset(
-                        c.x + textRadius * cos(angle).toFloat() - layout.size.width / 2,
-                        c.y + textRadius * sin(angle).toFloat() - layout.size.height / 2
-                    )
-                    drawText(layout, topLeft = pos)
+                // litery N, E, S, W co 90 stopni
+                if (deg % 90 == 0) {
+                    val letter = listOf("N", "E", "S", "W")[deg / 90]
+                    val layout = textMeasurer.measure(letter, letterStyle.copy(color = if (deg == 0) Orange else Black))
+                    val pos = center + dir * (radius - 40.dp.toPx())
+                    drawText(layout, topLeft = pos - Offset(layout.size.width / 2f, layout.size.height / 2f))
                 }
             }
         }
 
         // stala wskazowka na gorze = kierunek, w ktory patrzy telefon
+        val top = center.y - radius
         val pointer = Path().apply {
-            moveTo(c.x, c.y - radius + 2.dp.toPx())
-            lineTo(c.x - 8.dp.toPx(), c.y - radius - 12.dp.toPx())
-            lineTo(c.x + 8.dp.toPx(), c.y - radius - 12.dp.toPx())
+            moveTo(center.x, top + 2.dp.toPx())
+            lineTo(center.x - 8.dp.toPx(), top - 12.dp.toPx())
+            lineTo(center.x + 8.dp.toPx(), top - 12.dp.toPx())
             close()
         }
         drawPath(pointer, Orange)
 
-        // krzyzyk na srodku
         val cross = 10.dp.toPx()
-        drawLine(Black, Offset(c.x - cross, c.y), Offset(c.x + cross, c.y), 1.dp.toPx())
-        drawLine(Black, Offset(c.x, c.y - cross), Offset(c.x, c.y + cross), 1.dp.toPx())
+        drawLine(Black, Offset(center.x - cross, center.y), Offset(center.x + cross, center.y), 1.dp.toPx())
+        drawLine(Black, Offset(center.x, center.y - cross), Offset(center.x, center.y + cross), 1.dp.toPx())
     }
 }

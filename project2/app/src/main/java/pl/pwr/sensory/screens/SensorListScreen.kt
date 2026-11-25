@@ -1,6 +1,7 @@
 package pl.pwr.sensory.screens
 
 import android.hardware.Sensor
+import android.hardware.SensorManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -16,12 +17,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import pl.pwr.sensory.sensors.hasSensor
 import pl.pwr.sensory.ui.theme.Gray
 import pl.pwr.sensory.ui.theme.Orange
 
@@ -44,9 +43,7 @@ val sensorEntries = listOf(
 
 @Composable
 fun SensorListScreen(onOpen: (route: String) -> Unit) {
-    val context = LocalContext.current
-    // sprawdzane raz, a nie przy kazdym odswiezeniu ekranu
-    val available = remember { sensorEntries.map { hasSensor(context, it.sensorType) } }
+    val sensorManager = LocalContext.current.getSystemService(SensorManager::class.java)
 
     Column(
         modifier = Modifier
@@ -58,23 +55,20 @@ fun SensorListScreen(onOpen: (route: String) -> Unit) {
         Spacer(Modifier.height(24.dp))
         Text("Wybierz sensor", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(24.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
 
-        sensorEntries.forEachIndexed { i, entry ->
+        for (entry in sensorEntries) {
             SensorRow(
                 entry = entry,
-                available = available[i],
+                // getDefaultSensor zwraca null, jesli telefon nie ma takiego sensora
+                available = sensorManager.getDefaultSensor(entry.sensorType) != null,
                 onClick = { onOpen(entry.route) }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
+            HorizontalDivider()
         }
 
         Spacer(Modifier.height(16.dp))
-        Text(
-            "Dostępność sprawdzam przez SensorManager.getDefaultSensor(). Ekran sensora, którego brakuje, pokaże tylko komunikat.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Gray
-        )
+        HintText("Dostępność sprawdzam przez SensorManager.getDefaultSensor(). Ekran sensora, którego brakuje, pokaże tylko komunikat.")
     }
 }
 

@@ -48,7 +48,7 @@ fun StartScreen(onStartClick: () -> Unit) {
         )
 
         Spacer(Modifier.height(32.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(12.dp))
         Text("AUTOR", style = MaterialTheme.typography.labelMedium, color = Gray)
         Text("$AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleLarge)
