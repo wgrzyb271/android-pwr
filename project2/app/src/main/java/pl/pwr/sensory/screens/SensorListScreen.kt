@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,19 +28,17 @@ import pl.pwr.sensory.ui.theme.Orange
 
 // jeden wpis = jeden ekran w aplikacji
 data class SensorEntry(
-    val number: String,
     val name: String,
     val sensorType: Int,
-    val typeName: String,
     val visualization: String,
     val route: String
 )
 
 val sensorEntries = listOf(
-    SensorEntry("01", "Akcelerometr", Sensor.TYPE_ACCELEROMETER, "TYPE_ACCELEROMETER", "wykres przebiegu X/Y/Z", "accelerometer"),
-    SensorEntry("02", "Magnetometr", Sensor.TYPE_MAGNETIC_FIELD, "TYPE_MAGNETIC_FIELD", "kompas", "compass"),
-    SensorEntry("03", "Czujnik światła", Sensor.TYPE_LIGHT, "TYPE_LIGHT", "miernik w skali logarytmicznej", "light"),
-    SensorEntry("04", "Żyroskop", Sensor.TYPE_GYROSCOPE, "TYPE_GYROSCOPE", "słupki prędkości obrotu", "gyroscope"),
+    SensorEntry("Akcelerometr", Sensor.TYPE_ACCELEROMETER, "wykres przebiegu X/Y/Z", "accelerometer"),
+    SensorEntry("Magnetometr", Sensor.TYPE_MAGNETIC_FIELD, "kompas", "compass"),
+    SensorEntry("Czujnik światła", Sensor.TYPE_LIGHT, "miernik w skali logarytmicznej", "light"),
+    SensorEntry("Żyroskop", Sensor.TYPE_GYROSCOPE, "słupki prędkości obrotu", "gyroscope"),
 )
 
 @Composable
@@ -78,30 +78,16 @@ private fun SensorRow(entry: SensorEntry, available: Boolean, onClick: () -> Uni
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 18.dp),
-        verticalAlignment = Alignment.Top
+            .padding(vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            entry.number,
-            style = MaterialTheme.typography.labelMedium,
-            color = Orange,
-            modifier = Modifier
-                .width(36.dp)
-                .padding(top = 6.dp)
-        )
         Column(modifier = Modifier.weight(1f)) {
             Text(entry.name, style = MaterialTheme.typography.titleLarge)
             Text(entry.visualization, style = MaterialTheme.typography.bodyMedium, color = Gray)
-            Spacer(Modifier.height(6.dp))
-            Row {
-                Text(entry.typeName, style = MaterialTheme.typography.labelSmall, color = Gray)
-                Text(
-                    text = if (available) "  (ok)" else "  (brak w telefonie)",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (available) Gray else Orange
-                )
+            if (!available) {
+                Text("Brak w tym telefonie", style = MaterialTheme.typography.bodyMedium, color = Orange)
             }
         }
-        Text(">", style = MaterialTheme.typography.labelMedium, color = Gray, modifier = Modifier.padding(top = 6.dp))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Gray)
     }
 }

@@ -67,7 +67,7 @@ fun GyroscopeScreen(onBack: () -> Unit) {
             border = BorderStroke(1.dp, Black),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Black)
         ) {
-            Text("ZERUJ MAKSIMA", style = MaterialTheme.typography.labelMedium)
+            Text("Zeruj maksima")
         }
     }
 }
@@ -77,8 +77,8 @@ fun GyroscopeScreen(onBack: () -> Unit) {
 private fun AxisBar(label: String, value: Float, peak: Float, color: Color) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.titleMedium)
-        ReadoutRow("TERAZ", value, "rad/s")
-        ReadoutRow("MAKS.", peak, "rad/s")
+        ReadoutRow("Teraz", value, "rad/s")
+        ReadoutRow("Maksimum", peak, "rad/s")
         Spacer(Modifier.height(4.dp))
         Canvas(
             modifier = Modifier

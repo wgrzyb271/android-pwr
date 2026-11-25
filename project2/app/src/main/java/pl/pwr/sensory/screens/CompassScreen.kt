@@ -95,11 +95,11 @@ fun CompassScreen(onBack: () -> Unit) {
         )
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("POLE X", v[0], "µT", ColorX)
-        ReadoutRow("POLE Y", v[1], "µT", ColorY)
-        ReadoutRow("POLE Z", v[2], "µT", ColorZ)
+        ReadoutRow("Pole X", v[0], "µT", ColorX)
+        ReadoutRow("Pole Y", v[1], "µT", ColorY)
+        ReadoutRow("Pole Z", v[2], "µT", ColorZ)
         HorizontalDivider()
-        ReadoutRow("SIŁA POLA", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "µT")
+        ReadoutRow("Siła pola", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "µT")
         Spacer(Modifier.height(12.dp))
         HintText("Pokazuje północ magnetyczną i działa dobrze tylko, gdy telefon leży płasko. Głośnik albo magnes obok zaburza odczyt.")
     }

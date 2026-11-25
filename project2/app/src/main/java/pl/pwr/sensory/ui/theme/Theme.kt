@@ -7,15 +7,15 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-// bez dynamic color i bez trybu ciemnego - ma wygladac jak przyrzad pomiarowy na papierze
+// stale kolory (bez dynamic color i trybu ciemnego), zeby wykresy zawsze wygladaly tak samo
 private val ColorScheme = lightColorScheme(
     primary = Black,
-    onPrimary = Beige,
+    onPrimary = Background,
     secondary = Orange,
-    onSecondary = Beige,
-    background = Beige,
+    onSecondary = Background,
+    background = Background,
     onBackground = Black,
-    surface = Beige,
+    surface = Background,
     onSurface = Black,
     onSurfaceVariant = Gray,
     outline = LightGray,
@@ -23,9 +23,9 @@ private val ColorScheme = lightColorScheme(
 )
 
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(0.dp),
-    medium = RoundedCornerShape(2.dp),
-    large = RoundedCornerShape(2.dp)
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(8.dp)
 )
 
 @Composable

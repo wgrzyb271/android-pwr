@@ -71,11 +71,11 @@ fun AccelerometerScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("OŚ X", v[0], "m/s²", ColorX)
-        ReadoutRow("OŚ Y", v[1], "m/s²", ColorY)
-        ReadoutRow("OŚ Z", v[2], "m/s²", ColorZ)
+        ReadoutRow("Oś X", v[0], "m/s²", ColorX)
+        ReadoutRow("Oś Y", v[1], "m/s²", ColorY)
+        ReadoutRow("Oś Z", v[2], "m/s²", ColorZ)
         HorizontalDivider()
-        ReadoutRow("WYPADKOWE", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "m/s²")
+        ReadoutRow("Wypadkowe", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "m/s²")
 
         Spacer(Modifier.height(12.dp))
         HintText("Na płasko oś Z pokazuje ok. 9,81, czyli przyspieszenie ziemskie. Potrząśnij telefonem, żeby zobaczyć skoki.")

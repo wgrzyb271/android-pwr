@@ -1,7 +1,6 @@
 package pl.pwr.sensory.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -9,14 +8,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,20 +46,13 @@ fun SensorScreenLayout(
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
     ) {
-        // min. 48dp wysokosci, zeby latwo trafic palcem
-        Row(
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onBack)
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("< WRÓĆ DO LISTY", style = MaterialTheme.typography.labelMedium, color = Gray)
+        IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Wróć")
         }
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
             Text(title, style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(4.dp))
-            Text(sensorName, style = MaterialTheme.typography.labelSmall, color = Gray)
+            Text(sensorName, style = MaterialTheme.typography.bodyMedium, color = Gray)
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         }
@@ -77,7 +72,7 @@ fun SensorScreenLayout(
     }
 }
 
-// np. "OS X   +9,81 m/s2"
+// np. "Os X   +9,81 m/s2" - liczby czcionka o stalej szerokosci, zeby nie skakaly
 @Composable
 fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) {
     Row(
@@ -94,10 +89,10 @@ fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) 
             )
             Spacer(Modifier.width(10.dp))
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text("%+8.2f".format(value), style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace))
         Spacer(Modifier.width(8.dp))
-        Text(unit, style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.width(44.dp))
+        Text(unit, style = MaterialTheme.typography.bodyMedium, color = Gray, modifier = Modifier.width(48.dp))
     }
 }
 
