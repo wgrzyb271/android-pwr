@@ -93,8 +93,8 @@ No connection: airplane mode on the emulator – after a few seconds the Connect
 
 | Start | Menu | Connection |
 |---|---|---|
-| ![](screenshots/1_start.png) | ![](screenshots/2_menu.png) | ![](screenshots/3_polaczenie.png) |
+| ![](screenshots/1_start.png) | ![](screenshots/2_menu.png) | ![](screenshots/3_connection.png) |
 
 | Remote | Lamp | History |
 |---|---|---|
-| ![](screenshots/4_pilot.png) | ![](screenshots/5_lampa.png) | ![](screenshots/6_historia.png) |
+| ![](screenshots/4_remote.png) | ![](screenshots/5_lamp.png) | ![](screenshots/6_history.png) |
