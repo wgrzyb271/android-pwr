@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Dioda" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+    <!-- same color as Background in Color.kt, so a different background doesn't flash on startup -->
+    <color name="background">#F5F6F7</color>
+</resources>
