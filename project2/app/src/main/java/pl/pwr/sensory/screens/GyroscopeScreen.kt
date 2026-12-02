@@ -32,13 +32,13 @@ import pl.pwr.sensory.ui.theme.ColorZ
 import pl.pwr.sensory.ui.theme.Gray
 import kotlin.math.abs
 
-private const val MAX_SPEED = 5f // zakres slupka: od -5 do +5 rad/s
+private const val MAX_SPEED = 5f // bar range: -5 to +5 rad/s
 
 @Composable
 fun GyroscopeScreen(onBack: () -> Unit) {
     val values = rememberSensorValues(Sensor.TYPE_GYROSCOPE)
 
-    // najwieksza zmierzona predkosc (co do wartosci bezwzglednej) dla osi X, Y, Z
+    // highest measured speed (by absolute value) for the X, Y, Z axes
     val peaks = remember { mutableStateListOf(0f, 0f, 0f) }
     LaunchedEffect(values) {
         if (values != null) {
@@ -49,17 +49,17 @@ fun GyroscopeScreen(onBack: () -> Unit) {
     }
 
     SensorScreenLayout(
-        title = "Żyroskop",
+        title = "Gyroscope",
         sensorName = "Sensor.TYPE_GYROSCOPE, rad/s",
         values = values,
         onBack = onBack
     ) { v ->
-        HintText("Prędkość obrotu wokół każdej osi. Czarna kreska wychodząca poza ramkę to największa wartość od wyzerowania.")
+        HintText("Rotation speed around each axis. The black line sticking out of the frame is the highest value since the last reset.")
         Spacer(Modifier.height(24.dp))
 
-        AxisBar("X: pochylenie przód/tył", v[0], peaks[0], ColorX)
-        AxisBar("Y: przechył na boki", v[1], peaks[1], ColorY)
-        AxisBar("Z: obrót na płasko", v[2], peaks[2], ColorZ)
+        AxisBar("X: tilt forward/back", v[0], peaks[0], ColorX)
+        AxisBar("Y: tilt sideways", v[1], peaks[1], ColorY)
+        AxisBar("Z: turn while flat", v[2], peaks[2], ColorZ)
 
         OutlinedButton(
             onClick = { for (i in 0..2) peaks[i] = 0f },
@@ -67,37 +67,37 @@ fun GyroscopeScreen(onBack: () -> Unit) {
             border = BorderStroke(1.dp, Black),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Black)
         ) {
-            Text("Zeruj maksima")
+            Text("Reset peaks")
         }
     }
 }
 
-// poziomy slupek: zero na srodku, w prawo obrot dodatni, w lewo ujemny
+// horizontal bar: zero in the middle, positive rotation to the right, negative to the left
 @Composable
 private fun AxisBar(label: String, value: Float, peak: Float, color: Color) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.titleMedium)
-        ReadoutRow("Teraz", value, "rad/s")
-        ReadoutRow("Maksimum", peak, "rad/s")
+        ReadoutRow("Now", value, "rad/s")
+        ReadoutRow("Peak", peak, "rad/s")
         Spacer(Modifier.height(4.dp))
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(28.dp)
         ) {
-            val middle = size.width / 2 // tu jest zero
+            val middle = size.width / 2 // zero is here
 
-            // zamiana predkosci na wspolrzedna x: -MAX_SPEED -> lewa krawedz, +MAX_SPEED -> prawa
+            // maps speed to an x coordinate: -MAX_SPEED -> left edge, +MAX_SPEED -> right
             fun toX(speed: Float) = middle + speed.coerceIn(-MAX_SPEED, MAX_SPEED) / MAX_SPEED * middle
 
-            // podzialka co 1 rad/s
+            // tick every 1 rad/s
             for (step in -MAX_SPEED.toInt()..MAX_SPEED.toInt()) {
                 val x = toX(step.toFloat())
                 drawLine(Gray, Offset(x, size.height), Offset(x, size.height * 0.7f), 1.dp.toPx())
             }
             drawLine(Gray, Offset(middle, 0f), Offset(middle, size.height), 1.dp.toPx())
 
-            // slupek od zera do aktualnej wartosci
+            // bar from zero to the current value
             val barEnd = toX(value)
             drawRect(
                 color = color,
@@ -107,11 +107,11 @@ private fun AxisBar(label: String, value: Float, peak: Float, color: Color) {
 
             drawRect(Black, style = Stroke(1.dp.toPx()))
 
-            // maksimum - gruba kreska wystajaca 4dp poza ramke
+            // peak - a thick line sticking 4dp out of the frame
             val peakX = toX(peak)
             drawLine(Black, Offset(peakX, -4.dp.toPx()), Offset(peakX, size.height + 4.dp.toPx()), 2.dp.toPx())
         }
-        // podpisy skali pod slupkiem
+        // scale labels under the bar
         Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
             Text("-${MAX_SPEED.toInt()}", style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.weight(1f))
             Text("0", style = MaterialTheme.typography.labelSmall, color = Gray, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)

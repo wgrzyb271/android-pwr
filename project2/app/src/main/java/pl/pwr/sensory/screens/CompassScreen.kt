@@ -43,28 +43,28 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 private val directionNames = listOf(
-    "północ", "pn.-wsch.", "wschód", "pd.-wsch.",
-    "południe", "pd.-zach.", "zachód", "pn.-zach."
+    "north", "northeast", "east", "southeast",
+    "south", "southwest", "west", "northwest"
 )
 
 @Composable
 fun CompassScreen(onBack: () -> Unit) {
     val values = rememberSensorValues(Sensor.TYPE_MAGNETIC_FIELD)
 
-    // wygladzony kierunek, zeby tarcza nie drgala przy kazdej probce
+    // smoothed heading, so the dial doesn't jitter on every sample
     var heading by remember { mutableFloatStateOf(0f) }
     var firstSample by remember { mutableStateOf(true) }
     LaunchedEffect(values) {
         if (values != null) {
             val target = headingFromMagnet(values[0], values[1])
-            // pierwsza probka od razu, potem plynnie
+            // first sample right away, then smoothly
             heading = if (firstSample) target else smooth(heading, target)
             firstSample = false
         }
     }
 
     SensorScreenLayout(
-        title = "Kompas",
+        title = "Compass",
         sensorName = "Sensor.TYPE_MAGNETIC_FIELD, µT",
         values = values,
         onBack = onBack
@@ -95,28 +95,28 @@ fun CompassScreen(onBack: () -> Unit) {
         )
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("Pole X", v[0], "µT", ColorX)
-        ReadoutRow("Pole Y", v[1], "µT", ColorY)
-        ReadoutRow("Pole Z", v[2], "µT", ColorZ)
+        ReadoutRow("Field X", v[0], "µT", ColorX)
+        ReadoutRow("Field Y", v[1], "µT", ColorY)
+        ReadoutRow("Field Z", v[2], "µT", ColorZ)
         HorizontalDivider()
-        ReadoutRow("Siła pola", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "µT")
+        ReadoutRow("Field strength", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "µT")
         Spacer(Modifier.height(12.dp))
-        HintText("Pokazuje północ magnetyczną i działa dobrze tylko, gdy telefon leży płasko. Głośnik albo magnes obok zaburza odczyt.")
+        HintText("Shows magnetic north and only works well when the phone lies flat. A speaker or magnet nearby disturbs the reading.")
     }
 }
 
-// Kierunek w stopniach (0 = polnoc, 90 = wschod), liczony tylko z magnetometru dla telefonu lezacego plasko.
-// Os Y telefonu idzie w strone gory ekranu, os X w prawo.
-// Gora telefonu na polnoc: pole jest wzdluz +Y (x=0, y>0) -> atan2(0, y) = 0 stopni.
-// Gora telefonu na wschod: polnoc jest po lewej, czyli pole wzdluz -X (x<0) -> atan2(-x, 0) = 90 stopni.
+// Heading in degrees (0 = north, 90 = east), computed only from the magnetometer for a phone lying flat.
+// The phone's Y axis points to the top of the screen, the X axis to the right.
+// Top of the phone facing north: the field is along +Y (x=0, y>0) -> atan2(0, y) = 0 degrees.
+// Top of the phone facing east: north is on the left, so the field is along -X (x<0) -> atan2(-x, 0) = 90 degrees.
 private fun headingFromMagnet(x: Float, y: Float): Float {
     val degrees = Math.toDegrees(atan2(-x, y).toDouble()).toFloat()
     return degrees.mod(360f) // -90 -> 270
 }
 
-// Przesuwa wskazanie tylko o 15% w strone nowego kierunku - tarcza obraca sie plynnie.
+// Moves the reading only 15% towards the new heading - the dial rotates smoothly.
 private fun smooth(old: Float, target: Float): Float {
-    // roznica w zakresie -180..180, zeby przy przejsciu 359 -> 0 nie krecic sie dookola
+    // difference in -180..180, so going from 359 -> 0 doesn't spin all the way around
     var diff = target - old
     if (diff > 180) diff -= 360
     if (diff < -180) diff += 360
@@ -129,14 +129,14 @@ private fun CompassDial(heading: Float, modifier: Modifier) {
     val letterStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)
 
     Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2 - 14.dp.toPx() // miejsce na wskazowke nad tarcza
+        val radius = size.minDimension / 2 - 14.dp.toPx() // room for the pointer above the dial
 
         drawCircle(Black, radius, center, style = Stroke(1.5.dp.toPx()))
 
-        // cala tarcza obraca sie o -heading, wiec "N" zawsze wskazuje polnoc
+        // the whole dial rotates by -heading, so "N" always points north
         rotate(-heading) {
             for (deg in 0 until 360 step 5) {
-                // kierunek od srodka do punktu na okregu (0 stopni = gora)
+                // direction from the center to a point on the circle (0 degrees = top)
                 val angle = Math.toRadians(deg - 90.0)
                 val dir = Offset(cos(angle).toFloat(), sin(angle).toFloat())
 
@@ -152,7 +152,7 @@ private fun CompassDial(heading: Float, modifier: Modifier) {
                     strokeWidth = if (deg % 30 == 0) 2.dp.toPx() else 1.dp.toPx()
                 )
 
-                // litery N, E, S, W co 90 stopni
+                // letters N, E, S, W every 90 degrees
                 if (deg % 90 == 0) {
                     val letter = listOf("N", "E", "S", "W")[deg / 90]
                     val layout = textMeasurer.measure(letter, letterStyle.copy(color = if (deg == 0) Orange else Black))
@@ -162,7 +162,7 @@ private fun CompassDial(heading: Float, modifier: Modifier) {
             }
         }
 
-        // stala wskazowka na gorze = kierunek, w ktory patrzy telefon
+        // fixed pointer at the top = the direction the phone is facing
         val top = center.y - radius
         val pointer = Path().apply {
             moveTo(center.x, top + 2.dp.toPx())

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import pl.pwr.sensory.ui.theme.Gray
 import pl.pwr.sensory.ui.theme.Orange
 
-// jeden wpis = jeden ekran w aplikacji
+// one entry = one screen in the app
 data class SensorEntry(
     val name: String,
     val sensorType: Int,
@@ -35,10 +35,10 @@ data class SensorEntry(
 )
 
 val sensorEntries = listOf(
-    SensorEntry("Akcelerometr", Sensor.TYPE_ACCELEROMETER, "wykres przebiegu X/Y/Z", "accelerometer"),
-    SensorEntry("Magnetometr", Sensor.TYPE_MAGNETIC_FIELD, "kompas", "compass"),
-    SensorEntry("Czujnik światła", Sensor.TYPE_LIGHT, "miernik w skali logarytmicznej", "light"),
-    SensorEntry("Żyroskop", Sensor.TYPE_GYROSCOPE, "słupki prędkości obrotu", "gyroscope"),
+    SensorEntry("Accelerometer", Sensor.TYPE_ACCELEROMETER, "X/Y/Z line chart", "accelerometer"),
+    SensorEntry("Magnetometer", Sensor.TYPE_MAGNETIC_FIELD, "compass", "compass"),
+    SensorEntry("Light sensor", Sensor.TYPE_LIGHT, "logarithmic scale meter", "light"),
+    SensorEntry("Gyroscope", Sensor.TYPE_GYROSCOPE, "rotation speed bars", "gyroscope"),
 )
 
 @Composable
@@ -53,14 +53,14 @@ fun SensorListScreen(onOpen: (route: String) -> Unit) {
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Wybierz sensor", style = MaterialTheme.typography.headlineLarge)
+        Text("Choose a sensor", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
 
         for (entry in sensorEntries) {
             SensorRow(
                 entry = entry,
-                // getDefaultSensor zwraca null, jesli telefon nie ma takiego sensora
+                // getDefaultSensor returns null if the phone doesn't have that sensor
                 available = sensorManager.getDefaultSensor(entry.sensorType) != null,
                 onClick = { onOpen(entry.route) }
             )
@@ -68,7 +68,7 @@ fun SensorListScreen(onOpen: (route: String) -> Unit) {
         }
 
         Spacer(Modifier.height(16.dp))
-        HintText("Dostępność sprawdzam przez SensorManager.getDefaultSensor(). Ekran sensora, którego brakuje, pokaże tylko komunikat.")
+        HintText("Availability is checked with SensorManager.getDefaultSensor(). A missing sensor's screen only shows a message.")
     }
 }
 
@@ -85,7 +85,7 @@ private fun SensorRow(entry: SensorEntry, available: Boolean, onClick: () -> Uni
             Text(entry.name, style = MaterialTheme.typography.titleLarge)
             Text(entry.visualization, style = MaterialTheme.typography.bodyMedium, color = Gray)
             if (!available) {
-                Text("Brak w tym telefonie", style = MaterialTheme.typography.bodyMedium, color = Orange)
+                Text("Not available on this phone", style = MaterialTheme.typography.bodyMedium, color = Orange)
             }
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Gray)

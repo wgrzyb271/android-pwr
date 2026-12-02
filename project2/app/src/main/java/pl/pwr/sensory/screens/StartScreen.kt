@@ -20,7 +20,7 @@ import pl.pwr.sensory.ui.theme.SensoryTheme
 
 const val AUTHOR_FIRST_NAME = "Wojciech"
 const val AUTHOR_LAST_NAME = "Grzybowski"
-const val PROJECT_TITLE = "Projekt 2: Sensory"
+const val PROJECT_TITLE = "Project 2: Sensors"
 
 @Composable
 fun StartScreen(onStartClick: () -> Unit) {
@@ -36,14 +36,14 @@ fun StartScreen(onStartClick: () -> Unit) {
         Text(PROJECT_TITLE, style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
         Text(
-            "Aplikacja pokazuje dane z akcelerometru, magnetometru, czujnika światła i żyroskopu. " +
-                "Każdy sensor ma osobny ekran i inny sposób pokazania danych.",
+            "The app shows data from the accelerometer, magnetometer, light sensor and gyroscope. " +
+                "Each sensor has its own screen and a different way of showing the data.",
             style = MaterialTheme.typography.bodyLarge
         )
 
         Spacer(Modifier.height(32.dp))
-        Text("Autor: $AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleMedium)
-        Text("Programowanie mobilne - Android, Politechnika Wrocławska", style = MaterialTheme.typography.bodyMedium, color = Gray)
+        Text("Author: $AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleMedium)
+        Text("Mobile programming - Android, Wrocław University of Science and Technology", style = MaterialTheme.typography.bodyMedium, color = Gray)
 
         Spacer(Modifier.weight(1f))
 
@@ -54,7 +54,7 @@ fun StartScreen(onStartClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Dalej", style = MaterialTheme.typography.labelMedium)
+            Text("Next", style = MaterialTheme.typography.labelMedium)
         }
     }
 }

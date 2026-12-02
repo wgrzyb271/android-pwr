@@ -32,9 +32,9 @@ import pl.pwr.sensory.ui.theme.Gray
 import pl.pwr.sensory.ui.theme.LightGray
 import kotlin.math.sqrt
 
-private const val HISTORY_SIZE = 200 // ile ostatnich probek widac na wykresie
-private const val RANGE = 20 // zakres osi Y: od -20 do +20 m/s^2
-private val GUTTER = 28.dp // pasek po prawej na podpisy osi, zeby nie zaslanialy wykresu
+private const val HISTORY_SIZE = 200 // how many recent samples the chart shows
+private const val RANGE = 20 // y axis range: -20 to +20 m/s^2
+private val GUTTER = 28.dp // strip on the right for axis labels, so they don't cover the chart
 
 private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
 
@@ -42,18 +42,18 @@ private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamil
 fun AccelerometerScreen(onBack: () -> Unit) {
     val values = rememberSensorValues(Sensor.TYPE_ACCELEROMETER)
 
-    // historia probek do wykresu, kazda probka to [x, y, z]
+    // sample history for the chart, each sample is [x, y, z]
     val history = remember { mutableStateListOf<FloatArray>() }
-    // wykonuje sie przy kazdej nowej probce (values to za kazdym razem nowa tablica)
+    // runs on every new sample (values is a new array each time)
     LaunchedEffect(values) {
         if (values != null) {
             history.add(values)
-            if (history.size > HISTORY_SIZE) history.removeAt(0) // najstarsza wylatuje
+            if (history.size > HISTORY_SIZE) history.removeAt(0) // drop the oldest
         }
     }
 
     SensorScreenLayout(
-        title = "Akcelerometr",
+        title = "Accelerometer",
         sensorName = "Sensor.TYPE_ACCELEROMETER, m/s²",
         values = values,
         onBack = onBack
@@ -71,18 +71,18 @@ fun AccelerometerScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(16.dp))
-        ReadoutRow("Oś X", v[0], "m/s²", ColorX)
-        ReadoutRow("Oś Y", v[1], "m/s²", ColorY)
-        ReadoutRow("Oś Z", v[2], "m/s²", ColorZ)
+        ReadoutRow("X axis", v[0], "m/s²", ColorX)
+        ReadoutRow("Y axis", v[1], "m/s²", ColorY)
+        ReadoutRow("Z axis", v[2], "m/s²", ColorZ)
         HorizontalDivider()
-        ReadoutRow("Wypadkowe", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "m/s²")
+        ReadoutRow("Total", sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), "m/s²")
 
         Spacer(Modifier.height(12.dp))
-        HintText("Na płasko oś Z pokazuje ok. 9,81, czyli przyspieszenie ziemskie. Potrząśnij telefonem, żeby zobaczyć skoki.")
+        HintText("Lying flat, the Z axis shows about 9.81, which is Earth's gravity. Shake the phone to see spikes.")
     }
 }
 
-// zamiana wartosci (-RANGE..+RANGE) na wspolrzedna y na canvasie
+// maps a value (-RANGE..+RANGE) to a y coordinate on the canvas
 private fun DrawScope.valueToY(value: Float): Float {
     val clamped = value.coerceIn(-RANGE.toFloat(), RANGE.toFloat())
     return size.height / 2 - clamped / RANGE * (size.height / 2)
@@ -90,17 +90,17 @@ private fun DrawScope.valueToY(value: Float): Float {
 
 private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
     val plotWidth = size.width - GUTTER.toPx()
-    // pionowe linie co 50 probek, jak na papierze milimetrowym
+    // vertical lines every 50 samples, like graph paper
     for (i in 0..HISTORY_SIZE step 50) {
         val x = i * plotWidth / HISTORY_SIZE
         drawLine(LightGray, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
     }
-    // poziome linie co 10 m/s^2, linia zera ciemniejsza
+    // horizontal lines every 10 m/s^2, zero line darker
     for (v in -RANGE..RANGE step 10) {
         val y = valueToY(v.toFloat())
         drawLine(if (v == 0) Gray else LightGray, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
 
-        // podpis w pasku po prawej (dla gornej linii pod linia, zeby nie wyszedl poza wykres)
+        // label in the right strip (below the top line, so it stays inside the chart)
         val label = textMeasurer.measure(if (v > 0) "+$v" else "$v", axisLabelStyle)
         val labelY = if (v == RANGE) y + 2.dp.toPx() else y - label.size.height - 2.dp.toPx()
         drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), labelY))
@@ -113,7 +113,7 @@ private fun DrawScope.drawHistory(history: List<FloatArray>, axis: Int, color: C
     val stepX = plotWidth / (HISTORY_SIZE - 1)
     val path = Path()
     history.forEachIndexed { i, sample ->
-        // najnowsza probka zawsze przy prawej krawedzi, starsze uciekaja w lewo
+        // newest sample always at the right edge, older ones move left
         val x = plotWidth - (history.size - 1 - i) * stepX
         val y = valueToY(sample[axis])
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)

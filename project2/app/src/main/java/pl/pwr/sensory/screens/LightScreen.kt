@@ -28,17 +28,17 @@ import pl.pwr.sensory.ui.theme.Gray
 import pl.pwr.sensory.ui.theme.Orange
 import kotlin.math.log10
 
-private const val MAX_DECADES = 5 // skala od 1 lx do 100000 lx = 5 razy po 10
-private val SCALE_PADDING = 14.dp // odstep nad i pod skala na podpisy skrajnych kresek
+private const val MAX_DECADES = 5 // scale from 1 lx to 100000 lx = 5 times 10x
+private val SCALE_PADDING = 14.dp // space above and below the scale for the end tick labels
 
-// przykladowe poziomy oswietlenia, po jednym na kazda kreske skali
+// example light levels, one per scale tick
 private val references = listOf(
-    "1" to "świeca z bliska",
-    "10" to "zmierzch",
-    "100" to "pokój wieczorem",
-    "1 000" to "biuro",
-    "10 000" to "pochmurny dzień",
-    "100 000" to "pełne słońce"
+    "1" to "candle up close",
+    "10" to "dusk",
+    "100" to "room at night",
+    "1 000" to "office",
+    "10 000" to "overcast day",
+    "100 000" to "full sun"
 )
 
 @Composable
@@ -46,12 +46,12 @@ fun LightScreen(onBack: () -> Unit) {
     val values = rememberSensorValues(Sensor.TYPE_LIGHT)
 
     SensorScreenLayout(
-        title = "Światło",
+        title = "Light",
         sensorName = "Sensor.TYPE_LIGHT, lx",
         values = values,
         onBack = onBack
     ) { v ->
-        // ten sensor zwraca tylko jedna wartosc: natezenie swiatla w luksach
+        // this sensor returns only one value: illuminance in lux
         val lux = v[0]
 
         Row {
@@ -83,33 +83,33 @@ fun LightScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(32.dp))
-        HintText("Skala jest logarytmiczna, każda kreska to 10 razy więcej światła. Zakryj palcem górę telefonu (obok aparatu), a wartość spadnie.")
+        HintText("The scale is logarithmic, each tick is 10 times more light. Cover the top of the phone (next to the camera) with a finger and the value drops.")
     }
 }
 
-// pozycja 0..1 na skali logarytmicznej: 1 lx -> 0, 10 lx -> 0.2, 100 lx -> 0.4 ...
+// position 0..1 on the log scale: 1 lx -> 0, 10 lx -> 0.2, 100 lx -> 0.4 ...
 private fun luxToFraction(lux: Float): Float =
     (log10(lux.coerceAtLeast(1f)) / MAX_DECADES).coerceIn(0f, 1f)
 
 private fun describeLight(lux: Float): String = when {
-    lux < 10 -> "prawie ciemno"
-    lux < 200 -> "przyciemnione wnętrze"
-    lux < 1_000 -> "jasne wnętrze"
-    lux < 20_000 -> "światło dzienne"
-    else -> "bezpośrednie słońce"
+    lux < 10 -> "almost dark"
+    lux < 200 -> "dim indoors"
+    lux < 1_000 -> "bright indoors"
+    lux < 20_000 -> "daylight"
+    else -> "direct sunlight"
 }
 
-// pionowy slupek wypelniony od dolu jak termometr + pomaranczowa wskazowka na poziomie odczytu
+// vertical bar filled from the bottom like a thermometer + orange pointer at the reading level
 @Composable
 private fun LuxMeter(lux: Float, modifier: Modifier) {
     Canvas(modifier = modifier) {
-        val barWidth = size.width - 12.dp.toPx() // po prawej miejsce na wskazowke
+        val barWidth = size.width - 12.dp.toPx() // room for the pointer on the right
         val levelY = size.height - luxToFraction(lux) * size.height
 
         drawRect(Black.copy(alpha = 0.12f), topLeft = Offset(0f, levelY), size = Size(barWidth, size.height - levelY))
         drawRect(Black, size = Size(barWidth, size.height), style = Stroke(1.5.dp.toPx()))
 
-        // kreski co 10x (10, 100, 1000 ...)
+        // ticks every 10x (10, 100, 1000 ...)
         for (decade in 1 until MAX_DECADES) {
             val y = size.height - decade.toFloat() / MAX_DECADES * size.height
             drawLine(Black, Offset(0f, y), Offset(barWidth * 0.3f, y), 1.dp.toPx())
@@ -126,7 +126,7 @@ private fun LuxMeter(lux: Float, modifier: Modifier) {
     }
 }
 
-// opisy obok slupka, na wysokosci odpowiedniej kreski
+// labels next to the bar, level with their tick
 @Composable
 private fun ReferenceScale(modifier: Modifier) {
     val textMeasurer = rememberTextMeasurer()
@@ -138,7 +138,7 @@ private fun ReferenceScale(modifier: Modifier) {
             val y = size.height - i.toFloat() / MAX_DECADES * size.height
             drawLine(Black, Offset(0f, y), Offset(12.dp.toPx(), y), 1.dp.toPx())
 
-            // wartosc na wysokosci kreski, opis pod nia
+            // value level with the tick, description below it
             val valueLayout = textMeasurer.measure("$value lx", valueStyle)
             val top = y - valueLayout.size.height / 2f
             drawText(valueLayout, topLeft = Offset(18.dp.toPx(), top))

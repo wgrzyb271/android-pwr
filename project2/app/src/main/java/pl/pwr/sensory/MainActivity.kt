@@ -11,8 +11,8 @@ import pl.pwr.sensory.ui.theme.SensoryTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // aplikacja ma zawsze jasne tlo, wiec ikony na pasku statusu zawsze ciemne
-        // (bez tego w trybie ciemnym telefonu ikony byly biale i znikaly)
+        // the app always has a light background, so status bar icons are always dark
+        // (without this, in the phone's dark mode the icons were white and disappeared)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

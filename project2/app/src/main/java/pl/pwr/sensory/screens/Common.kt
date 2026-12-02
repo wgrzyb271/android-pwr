@@ -29,9 +29,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import pl.pwr.sensory.ui.theme.Gray
 
-// Wspolny uklad dla 4 ekranow z sensorami.
-// Dopoki values == null, pokazuje komunikat "brak danych".
-// Gdy dane sa, wywoluje content(values) - ekran dostaje juz na pewno nie-nullowa tablice.
+// Shared layout for the 4 sensor screens.
+// While values == null, it shows a "no data" message.
+// Once data arrives, it calls content(values) - the screen always gets a non-null array.
 @Composable
 fun SensorScreenLayout(
     title: String,
@@ -47,7 +47,7 @@ fun SensorScreenLayout(
             .safeDrawingPadding()
     ) {
         IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Wróć")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
         }
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
             Text(title, style = MaterialTheme.typography.headlineLarge)
@@ -56,7 +56,7 @@ fun SensorScreenLayout(
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         }
-        // przewijanie, bo na mniejszych telefonach wszystko sie nie zmiesci
+        // scrolling, because on smaller phones everything won't fit
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -72,7 +72,7 @@ fun SensorScreenLayout(
     }
 }
 
-// np. "Os X   +9,81 m/s2" - liczby czcionka o stalej szerokosci, zeby nie skakaly
+// e.g. "X axis   +9.81 m/s2" - numbers in a monospace font, so they don't jump
 @Composable
 fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) {
     Row(
@@ -96,7 +96,7 @@ fun ReadoutRow(label: String, value: Float, unit: String, color: Color? = null) 
     }
 }
 
-// szary tekst z opisem pod wykresem
+// gray description text under the chart
 @Composable
 fun HintText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
@@ -105,8 +105,8 @@ fun HintText(text: String) {
 @Composable
 private fun NoDataMessage() {
     Column(modifier = Modifier.padding(vertical = 48.dp)) {
-        Text("Brak danych z sensora", style = MaterialTheme.typography.titleMedium)
+        Text("No sensor data", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        HintText("Telefon może nie mieć tego sensora (sprawdź na liście). Czujnik światła wysyła dane dopiero, gdy jasność się zmieni.")
+        HintText("The phone may not have this sensor (check the list). The light sensor only sends data once the brightness changes.")
     }
 }

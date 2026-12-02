@@ -12,20 +12,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
-// Zwraca ostatnie wartosci z sensora (event.values) albo null, jesli jeszcze nic nie przyszlo
-// albo telefon nie ma takiego sensora.
+// Returns the latest sensor values (event.values) or null if nothing has arrived yet
+// or the phone doesn't have that sensor.
 @Composable
 fun rememberSensorValues(sensorType: Int): FloatArray? {
     val context = LocalContext.current
     val sensorManager = remember { context.getSystemService(SensorManager::class.java) }
     var values by remember { mutableStateOf<FloatArray?>(null) }
 
-    // listener dziala tylko gdy ekran jest widoczny: rejestracja w onResume, wyrejestrowanie w onPause
+    // the listener only runs while the screen is visible: register in onResume, unregister in onPause
     LifecycleResumeEffect(sensorType) {
         val sensor = sensorManager.getDefaultSensor(sensorType)
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                // clone(), bo system uzywa tej samej tablicy przy kolejnych zdarzeniach
+                // clone(), because the system reuses the same array for later events
                 values = event.values.clone()
             }
 
