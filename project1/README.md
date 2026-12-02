@@ -19,4 +19,4 @@ Data is passed between screens as navigation arguments (Navigation Compose):
 
 | Start | Form | Result | Tips |
 |---|---|---|---|
-| ![](screenshots/1_start.png) | ![](screenshots/2_formularz.png) | ![](screenshots/3_wynik.png) | ![](screenshots/4_porady.png) |
+| ![](screenshots/1_start.png) | ![](screenshots/2_form.png) | ![](screenshots/3_result.png) | ![](screenshots/4_tips.png) |
