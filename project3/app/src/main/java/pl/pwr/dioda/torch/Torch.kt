@@ -7,28 +7,28 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
-// latarka = dioda lampy blyskowej przy aparacie o podanym id
+// torch = the flash led next to the camera with the given id
 class Torch(private val cameraManager: CameraManager, private val cameraId: String) {
-    // setTorchMode nie wymaga uprawnienia CAMERA, bo nie otwiera aparatu
+    // setTorchMode doesn't need the CAMERA permission, because it doesn't open the camera
     fun set(on: Boolean) {
         cameraManager.setTorchMode(cameraId, on)
     }
 }
 
-// Zwraca latarke albo null, gdy telefon nie ma lampy blyskowej (np. emulator).
+// returns the torch, or null when the phone has no flash (e.g. emulator)
 @Composable
 fun rememberTorch(): Torch? {
     val context = LocalContext.current
     val torch = remember {
         val cameraManager = context.getSystemService(CameraManager::class.java)
-        // pierwszy aparat z lampa blyskowa - zwykle tylny
+        // first camera with a flash - usually the back one
         val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
             cameraManager.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
         }
         cameraId?.let { Torch(cameraManager, it) }
     }
 
-    // latarka nie moze swiecic dalej po wyjsciu z ekranu lampy
+    // the torch can't stay on after leaving the lamp screen
     DisposableEffect(torch) {
         onDispose {
             torch?.set(false)

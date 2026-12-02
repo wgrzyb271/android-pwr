@@ -21,38 +21,38 @@ import pl.pwr.dioda.ui.theme.Orange
 @Composable
 fun ConnectionScreen(onBack: () -> Unit) {
     val connected = rememberConnected()
-    // adres bazy z google-services.json (firebase_url)
+    // database url from google-services.json (firebase_url)
     val databaseUrl = Firebase.database.reference.toString()
 
     ScreenLayout(
-        title = "Połączenie",
+        title = "Connection",
         subtitle = "Firebase Realtime Database, /.info/connected",
         onBack = onBack
     ) {
         val (status, color) = when (connected) {
-            null -> "sprawdzam…" to Gray
-            true -> "połączono" to Black
-            false -> "brak połączenia" to Orange
+            null -> "checking…" to Gray
+            true -> "connected" to Black
+            false -> "no connection" to Orange
         }
         Text(status, style = MaterialTheme.typography.headlineLarge, color = color)
         Spacer(Modifier.height(16.dp))
 
         HorizontalDivider()
-        Text("Adres bazy", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
-        // adres jest dlugi, wiec osobna linia zamiast ReadoutRow
+        Text("Database URL", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
+        // the url is long, so a separate line instead of ReadoutRow
         Text(
             databaseUrl,
             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.padding(bottom = 6.dp)
         )
         HorizontalDivider()
-        ReadoutRow("Telefon", Build.MODEL)
+        ReadoutRow("Phone", Build.MODEL)
         HorizontalDivider()
 
         Spacer(Modifier.height(12.dp))
         HintText(
-            "Klient Firebase sam utrzymuje połączenie z bazą i zapisuje jego stan pod specjalną ścieżką /.info/connected. " +
-                "Włącz tryb samolotowy, a po kilku sekundach pojawi się „brak połączenia”."
+            "The Firebase client keeps the connection to the database by itself and stores its state under the special path /.info/connected. " +
+                "Turn on airplane mode and after a few seconds you will see “no connection”."
         )
     }
 }

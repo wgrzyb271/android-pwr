@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-// stale kolory (bez dynamic color i trybu ciemnego), zeby dioda zawsze wygladala tak samo
+// fixed colors (no dynamic color or dark mode), so the led always looks the same
 private val ColorScheme = lightColorScheme(
     primary = Black,
     onPrimary = Background,

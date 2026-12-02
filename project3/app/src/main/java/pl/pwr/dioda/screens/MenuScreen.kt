@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pl.pwr.dioda.ui.theme.Gray
 
-// jeden wpis = jeden ekran w aplikacji
+// one entry = one screen in the app
 data class MenuEntry(
     val name: String,
     val description: String,
@@ -30,10 +30,10 @@ data class MenuEntry(
 )
 
 val menuEntries = listOf(
-    MenuEntry("Połączenie", "czy aplikacja widzi bazę Firebase", "connection"),
-    MenuEntry("Pilot", "zapala i gasi diodę", "remote"),
-    MenuEntry("Lampa", "pokazuje diodę i włącza latarkę", "lamp"),
-    MenuEntry("Historia", "kto i kiedy przełączył diodę", "history"),
+    MenuEntry("Connection", "whether the app can reach Firebase", "connection"),
+    MenuEntry("Remote", "turns the LED on and off", "remote"),
+    MenuEntry("Lamp", "shows the LED and turns on the flashlight", "lamp"),
+    MenuEntry("History", "who toggled the LED and when", "history"),
 )
 
 @Composable
@@ -46,7 +46,7 @@ fun MenuScreen(onOpen: (route: String) -> Unit) {
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        Text("Wybierz ekran", style = MaterialTheme.typography.headlineLarge)
+        Text("Choose a screen", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
 
@@ -56,7 +56,7 @@ fun MenuScreen(onOpen: (route: String) -> Unit) {
         }
 
         Spacer(Modifier.height(16.dp))
-        HintText("Pilot i lampa mogą działać na dwóch różnych telefonach. Stan diody jest zapisany w bazie, a nie w telefonie.")
+        HintText("The remote and the lamp can run on two different phones. The LED state is stored in the database, not on the phone.")
     }
 }
 

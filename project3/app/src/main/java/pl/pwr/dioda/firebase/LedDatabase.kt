@@ -14,10 +14,10 @@ import com.google.firebase.database.ServerValue
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.database.database
 
-// stan diody: wlaczona/wylaczona, kto przelaczyl (model telefonu) i kiedy (ms od 1970, czas serwera)
+// led state: on/off, who toggled it (phone model) and when (ms since 1970, server time)
 data class Led(val on: Boolean, val by: String, val at: Long)
 
-// Zwraca aktualny stan /led albo null, dopoki baza nic nie przyslala.
+// returns the current /led state, or null until the database has sent anything
 @Composable
 fun rememberLed(): Led? {
     var led by remember { mutableStateOf<Led?>(null) }
@@ -29,12 +29,12 @@ fun rememberLed(): Led? {
                 led = toLed(snapshot)
             }
 
-            // odmowa dostepu wg regul bazy - zostaje ostatni znany stan
+            // access denied by the database rules - the last known state stays
             override fun onCancelled(error: DatabaseError) {}
         }
         ref.addValueEventListener(listener)
 
-        // bez tego listener dzialalby dalej po wyjsciu z ekranu
+        // without it the listener would keep running after leaving the screen
         onDispose {
             ref.removeEventListener(listener)
         }
@@ -43,8 +43,8 @@ fun rememberLed(): Led? {
     return led
 }
 
-// true/false z /.info/connected - specjalna sciezka klienta Firebase, nie lezy w bazie.
-// null, dopoki klient nie sprawdzil polaczenia.
+// true/false from /.info/connected - a special Firebase client path, not stored in the database.
+// null until the client has checked the connection.
 @Composable
 fun rememberConnected(): Boolean? {
     var connected by remember { mutableStateOf<Boolean?>(null) }
@@ -68,17 +68,17 @@ fun rememberConnected(): Boolean? {
     return connected
 }
 
-// Ostatnie 20 przelaczen z /history, najnowsze na gorze.
+// last 20 toggles from /history, newest on top
 @Composable
 fun rememberHistory(): List<Led> {
     var history by remember { mutableStateOf(emptyList<Led>()) }
 
     DisposableEffect(Unit) {
-        // klucze z push() rosna z czasem, wiec limitToLast bierze najnowsze wpisy
+        // push() keys grow with time, so limitToLast takes the newest entries
         val query = Firebase.database.getReference("history").limitToLast(20)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                // baza zwraca od najstarszego, a na ekranie najnowsze ma byc u gory
+                // the database returns oldest first, but the screen shows newest on top
                 history = snapshot.children.mapNotNull { toLed(it) }.reversed()
             }
 
@@ -94,21 +94,21 @@ fun rememberHistory(): List<Led> {
     return history
 }
 
-// Zapisuje nowy stan do /led i dopisuje ten sam wpis do /history.
+// writes the new state to /led and appends the same entry to /history
 fun setLed(on: Boolean) {
     val entry = mapOf(
         "on" to on,
         "by" to Build.MODEL,
-        // czas z serwera, bo zegary dwoch telefonow moga sie roznic
+        // server time, because the clocks of two phones can differ
         "at" to ServerValue.TIMESTAMP
     )
     val database = Firebase.database
     database.getReference("led").setValue(entry)
-    // push() tworzy nowy klucz, wiec wpisy w historii sie nie nadpisuja
+    // push() creates a new key, so history entries don't overwrite each other
     database.getReference("history").push().setValue(entry)
 }
 
-// null, gdy w bazie nie ma jeszcze takiego wpisu
+// null when the database has no such entry yet
 private fun toLed(snapshot: DataSnapshot): Led? {
     if (!snapshot.exists()) return null
     return Led(

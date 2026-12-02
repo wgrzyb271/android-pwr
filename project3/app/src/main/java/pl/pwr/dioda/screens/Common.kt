@@ -30,7 +30,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// Wspolny uklad ekranow: przycisk "Wroc", tytul, szary podtytul, linia i przewijana tresc.
+// shared screen layout: "Back" button, title, gray subtitle, divider and scrollable content
 @Composable
 fun ScreenLayout(
     title: String,
@@ -45,7 +45,7 @@ fun ScreenLayout(
             .safeDrawingPadding()
     ) {
         IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Wróć")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
         }
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
             Text(title, style = MaterialTheme.typography.headlineLarge)
@@ -54,7 +54,7 @@ fun ScreenLayout(
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         }
-        // przewijanie, bo na mniejszych telefonach wszystko sie nie zmiesci
+        // scrolling, because not everything fits on smaller phones
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -65,7 +65,7 @@ fun ScreenLayout(
     }
 }
 
-// np. "Telefon   Pixel 10 Pro" - wartosc czcionka o stalej szerokosci
+// e.g. "Phone   Pixel 10 Pro" - value in a monospace font
 @Composable
 fun ReadoutRow(label: String, value: String) {
     Row(
@@ -80,13 +80,13 @@ fun ReadoutRow(label: String, value: String) {
     }
 }
 
-// szary tekst z opisem pod odczytem
+// gray description text under a readout
 @Composable
 fun HintText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
 }
 
-// komunikat zamiast odczytu, gdy nie ma czego pokazac
+// message instead of a readout when there is nothing to show
 @Composable
 fun NoDataMessage(title: String, hint: String) {
     Column(modifier = Modifier.padding(vertical = 24.dp)) {
@@ -96,6 +96,6 @@ fun NoDataMessage(title: String, hint: String) {
     }
 }
 
-// czas z bazy (ms od 1970) jako godzina w strefie telefonu
+// database time (ms since 1970) as time of day in the phone's time zone
 fun formatTime(millis: Long): String =
     SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(millis))

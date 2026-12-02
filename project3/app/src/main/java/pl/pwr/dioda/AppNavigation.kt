@@ -16,15 +16,15 @@ import pl.pwr.dioda.screens.StartScreen
 fun AppNavigation() {
     val navController = rememberNavController()
 
-    // dropUnlessResumed - klikniecie dziala tylko, gdy ekran jest aktywny
-    // (bez tego szybkie podwojne "Wroc" cofalo o dwa ekrany)
+    // dropUnlessResumed - a click only works while the screen is active
+    // (without it a quick double "Back" went back two screens)
     NavHost(navController = navController, startDestination = "start") {
         composable("start") {
             StartScreen(onStartClick = dropUnlessResumed { navController.navigate("menu") })
         }
         composable("menu") {
-            // route kazdego ekranu jest zapisana w liscie menuEntries (MenuScreen.kt)
-            // sprawdzenie trasy - szybkie podwojne klikniecie nie otworzy dwoch ekranow naraz
+            // each screen's route is stored in the menuEntries list (MenuScreen.kt)
+            // route check - a quick double click won't open two screens at once
             MenuScreen(onOpen = { route ->
                 if (navController.currentDestination?.route == "menu") navController.navigate(route)
             })

@@ -20,7 +20,7 @@ import pl.pwr.dioda.ui.theme.DiodaTheme
 
 const val AUTHOR_FIRST_NAME = "Wojciech"
 const val AUTHOR_LAST_NAME = "Grzybowski"
-const val PROJECT_TITLE = "Projekt 3: Transfer przez sieć"
+const val PROJECT_TITLE = "Project 3: Network transfer"
 
 @Composable
 fun StartScreen(onStartClick: () -> Unit) {
@@ -36,14 +36,14 @@ fun StartScreen(onStartClick: () -> Unit) {
         Text(PROJECT_TITLE, style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
         Text(
-            "Pilot i lampa połączone przez Firebase Realtime Database. " +
-                "Jeden telefon zapala i gasi diodę, drugi odczytuje jej stan z bazy i włącza latarkę.",
+            "A remote and a lamp connected through Firebase Realtime Database. " +
+                "One phone turns the LED on and off, the other reads its state from the database and turns on the flashlight.",
             style = MaterialTheme.typography.bodyLarge
         )
 
         Spacer(Modifier.height(32.dp))
-        Text("Autor: $AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleMedium)
-        Text("Programowanie mobilne - Android, Politechnika Wrocławska", style = MaterialTheme.typography.bodyMedium, color = Gray)
+        Text("Author: $AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleMedium)
+        Text("Mobile programming - Android, Wrocław University of Science and Technology", style = MaterialTheme.typography.bodyMedium, color = Gray)
 
         Spacer(Modifier.weight(1f))
 
@@ -54,7 +54,7 @@ fun StartScreen(onStartClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Dalej", style = MaterialTheme.typography.labelMedium)
+            Text("Next", style = MaterialTheme.typography.labelMedium)
         }
     }
 }

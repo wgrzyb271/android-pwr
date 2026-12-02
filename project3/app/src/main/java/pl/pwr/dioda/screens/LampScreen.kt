@@ -26,25 +26,25 @@ fun LampScreen(onBack: () -> Unit) {
     val led = rememberLed()
     val torch = rememberTorch()
 
-    // latarka idzie za stanem z bazy; klucz led?.on - efekt rusza tylko przy zmianie stanu
+    // the torch follows the database state; key led?.on - the effect runs only when the state changes
     LaunchedEffect(led?.on) {
         if (led != null) torch?.set(led.on)
     }
 
     ScreenLayout(
-        title = "Lampa",
-        subtitle = "odczyt /led i latarka telefonu",
+        title = "Lamp",
+        subtitle = "reads /led, drives the flashlight",
         onBack = onBack
     ) {
         if (led == null) {
             NoDataMessage(
-                "Baza jeszcze nic nie przysłała",
-                "Sprawdź ekran Połączenie albo włącz diodę na ekranie Pilot. Dopóki nikt jej nie przełączył, w /led nic nie ma."
+                "No data from the database yet",
+                "Check the Connection screen or turn the LED on in the Remote screen. Until someone toggles it, /led is empty."
             )
             return@ScreenLayout
         }
 
-        Text(if (led.on) "świeci" else "zgaszona", style = MaterialTheme.typography.headlineLarge)
+        Text(if (led.on) "on" else "off", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(8.dp))
 
         Diode(
@@ -57,31 +57,31 @@ fun LampScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         HorizontalDivider()
-        ReadoutRow("Kto", led.by)
-        ReadoutRow("Kiedy", formatTime(led.at))
-        ReadoutRow("Latarka", if (torch == null) "brak" else if (led.on) "włączona" else "wyłączona")
+        ReadoutRow("Who", led.by)
+        ReadoutRow("When", formatTime(led.at))
+        ReadoutRow("Flashlight", if (torch == null) "none" else if (led.on) "on" else "off")
         HorizontalDivider()
 
         if (torch == null) {
             NoDataMessage(
-                "Ten telefon nie ma lampy błyskowej",
-                "Dioda świeci tylko na ekranie. Na telefonie z lampą błyskową zapali się też latarka."
+                "This phone has no flash",
+                "The LED lights up only on the screen. On a phone with a flash, the flashlight turns on too."
             )
         } else {
             Spacer(Modifier.height(12.dp))
-            HintText("Latarka gaśnie po wyjściu z tego ekranu, nawet gdy dioda w bazie jest włączona.")
+            HintText("The flashlight turns off when you leave this screen, even if the LED in the database is on.")
         }
     }
 }
 
-// dioda z gory: kolo z obwodka, zapalona ma wokol kilka coraz slabszych kol jako poswiate
+// led seen from above: circle with an outline, when on it has a few fading circles around it as a glow
 @Composable
 private fun Diode(on: Boolean, modifier: Modifier) {
     Canvas(modifier = modifier) {
         val radius = size.minDimension / 4
 
         if (on) {
-            // od najwiekszego i najslabszego, kazde kolejne przykrywa poprzednie
+            // from the largest and faintest, each next one covers the previous one
             drawCircle(LedOn.copy(alpha = 0.10f), radius * 2.0f, center)
             drawCircle(LedOn.copy(alpha = 0.15f), radius * 1.6f, center)
             drawCircle(LedOn.copy(alpha = 0.25f), radius * 1.25f, center)

@@ -23,14 +23,14 @@ fun HistoryScreen(onBack: () -> Unit) {
     val history = rememberHistory()
 
     ScreenLayout(
-        title = "Historia",
-        subtitle = "ostatnie 20 wpisów z /history",
+        title = "History",
+        subtitle = "last 20 entries from /history",
         onBack = onBack
     ) {
         if (history.isEmpty()) {
             NoDataMessage(
-                "Historia jest pusta",
-                "Każde naciśnięcie przycisku na ekranie Pilot dopisuje tu nowy wpis."
+                "History is empty",
+                "Each press of the button on the Remote screen adds a new entry here."
             )
             return@ScreenLayout
         }
@@ -52,9 +52,9 @@ private fun HistoryRow(entry: Led) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(formatTime(entry.at), style = monospace)
-        // stala szerokosc, zeby kolumna z modelem zaczynala sie w kazdym wierszu w tym samym miejscu
+        // fixed width, so the model column starts at the same place in every row
         Text(
-            if (entry.on) "WŁ" else "WYŁ",
+            if (entry.on) "ON" else "OFF",
             style = monospace,
             color = if (entry.on) Orange else Gray,
             modifier = Modifier

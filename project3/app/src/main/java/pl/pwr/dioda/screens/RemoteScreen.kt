@@ -20,13 +20,13 @@ import pl.pwr.dioda.ui.theme.Orange
 @Composable
 fun RemoteScreen(onBack: () -> Unit) {
     val led = rememberLed()
-    // przycisk przelacza stan odczytany z bazy, a nie zapamietany w telefonie -
-    // dzieki temu dwa piloty nie rozjada sie ze soba
+    // the button toggles the state read from the database, not one kept on the phone -
+    // this way two remotes don't get out of sync
     val on = led?.on ?: false
 
     ScreenLayout(
-        title = "Pilot",
-        subtitle = "zapis stanu diody do /led",
+        title = "Remote",
+        subtitle = "writes the LED state to /led",
         onBack = onBack
     ) {
         Button(
@@ -40,22 +40,22 @@ fun RemoteScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .height(96.dp)
         ) {
-            Text(if (on) "Wyłącz" else "Włącz", style = MaterialTheme.typography.headlineLarge)
+            Text(if (on) "Turn off" else "Turn on", style = MaterialTheme.typography.headlineLarge)
         }
 
         Spacer(Modifier.height(24.dp))
-        Text("Stan w bazie", style = MaterialTheme.typography.titleLarge)
+        Text("Database state", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         HorizontalDivider()
-        ReadoutRow("Dioda", if (led == null) "–" else if (led.on) "włączona" else "wyłączona")
-        ReadoutRow("Kto", led?.by ?: "–")
-        ReadoutRow("Kiedy", if (led == null) "–" else formatTime(led.at))
+        ReadoutRow("LED", if (led == null) "–" else if (led.on) "on" else "off")
+        ReadoutRow("Who", led?.by ?: "–")
+        ReadoutRow("When", if (led == null) "–" else formatTime(led.at))
         HorizontalDivider()
 
         Spacer(Modifier.height(12.dp))
         HintText(
-            "Stan pod przyciskiem jest odczytany z powrotem z bazy, więc widać, że zapis doszedł. " +
-                "Ekran Lampa może być otwarty na innym telefonie - zmieni się w tej samej chwili."
+            "The state below the button is read back from the database, so you can see the write went through. " +
+                "The Lamp screen can be open on another phone - it changes at the same moment."
         )
     }
 }
