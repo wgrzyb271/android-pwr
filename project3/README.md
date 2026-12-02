@@ -44,7 +44,7 @@ The remote does not keep the state on its own. The button writes `!on`, where `o
 
 ## How the Firebase connection works
 
-1. In the Firebase console I created a project and a Realtime Database (region `europe-west1`), then added an Android app with the package `pl.pwr.dioda`. The downloaded `google-services.json` is in `app/`.
+1. In the Firebase console I created a project and a Realtime Database (region `europe-west1`), then added an Android app with the package `pl.pwr.dioda`. The downloaded `google-services.json` goes to `app/` – it is not in the repository, `app/google-services.json.template` shows its format.
 2. In Gradle: the `com.google.gms.google-services` plugin (reads `google-services.json` at build time), `firebase-bom` and `firebase-database` in dependencies. The `INTERNET` permission in the manifest.
 3. `Firebase.database` returns the database client with the URL taken from `google-services.json`, and `getReference("led")` – a reference to the `/led` path.
 4. Reading: in `DisposableEffect` I register a `ValueEventListener` (`addValueEventListener`). `onDataChange` gets the whole node at start and after every change, and I copy it into Compose state, so the screen redraws itself. In `onDispose` the listener is removed (`removeEventListener`), so it does not run after leaving the screen.

@@ -55,4 +55,4 @@ cd project3
 ./gradlew installDebug
 ```
 
-Project 3 needs a network connection – `google-services.json` with the Firebase config is included in the repository.
+Project 3 needs its own Firebase config: copy `project3/app/google-services.json.template` to `project3/app/google-services.json` and fill it in, or download the file from the Firebase console (Android app `pl.pwr.dioda`). The real file is not in the repository.
