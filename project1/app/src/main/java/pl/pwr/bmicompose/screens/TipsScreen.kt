@@ -46,15 +46,15 @@ fun TipsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("Wstecz") }
-            Text("Porady", style = MaterialTheme.typography.headlineSmall)
+            TextButton(onClick = onBack) { Text("Back") }
+            Text("Tips", style = MaterialTheme.typography.headlineSmall)
         }
 
         Text(
-            "$name, Twoje BMI to ${"%.1f".format(bmi)} (${bmiCategory(bmi).lowercase()}).",
+            "$name, your BMI is ${"%.1f".format(bmi)} (${bmiCategory(bmi).lowercase()}).",
             style = MaterialTheme.typography.titleMedium
         )
-        Text("Kliknij poradę, żeby ją odhaczyć.")
+        Text("Tap a tip to check it off.")
 
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -86,7 +86,7 @@ fun TipsScreen(
         }
 
         Button(onClick = onHome, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Wróć do ekranu startowego")
+            Text("Back to start screen")
         }
     }
 }

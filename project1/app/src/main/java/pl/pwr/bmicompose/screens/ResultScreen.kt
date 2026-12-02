@@ -44,13 +44,13 @@ fun ResultScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("Wstecz") }
-            Text("Wynik", style = MaterialTheme.typography.headlineSmall)
+            TextButton(onClick = onBack) { Text("Back") }
+            Text("Result", style = MaterialTheme.typography.headlineSmall)
         }
 
-        Text("Cześć, $name!", style = MaterialTheme.typography.headlineSmall)
-        Text("Wzrost: $heightCm cm, waga: $weightKg kg")
-        Text("Twoje BMI")
+        Text("Hi, $name!", style = MaterialTheme.typography.headlineSmall)
+        Text("Height: $heightCm cm, weight: $weightKg kg")
+        Text("Your BMI")
         Text(
             "%.1f".format(bmi),
             fontSize = 54.sp,
@@ -63,10 +63,10 @@ fun ResultScreen(
             onClick = { onShowTips(bmi) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Pokaż porady")
+            Text("Show tips")
         }
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text("Popraw dane")
+            Text("Edit details")
         }
     }
 }

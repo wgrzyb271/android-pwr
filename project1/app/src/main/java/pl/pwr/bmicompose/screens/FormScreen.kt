@@ -46,8 +46,8 @@ fun FormScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("Wstecz") }
-            Text("Twoje dane", style = MaterialTheme.typography.headlineSmall)
+            TextButton(onClick = onBack) { Text("Back") }
+            Text("Your details", style = MaterialTheme.typography.headlineSmall)
         }
 
         OutlinedTextField(
@@ -56,15 +56,15 @@ fun FormScreen(
                 name = it
                 showError = false
             },
-            label = { Text("Imię") },
+            label = { Text("Name") },
             singleLine = true,
             isError = showError,
-            supportingText = { if (showError) Text("Podaj imię") },
+            supportingText = { if (showError) Text("Enter your name") },
             modifier = Modifier.fillMaxWidth()
         )
 
-        NumberPicker("Wzrost", height, "cm", 120, 220) { height = it }
-        NumberPicker("Waga", weight, "kg", 30, 200) { weight = it }
+        NumberPicker("Height", height, "cm", 120, 220) { height = it }
+        NumberPicker("Weight", weight, "kg", 30, 200) { weight = it }
 
         Spacer(Modifier.height(8.dp))
         Button(
@@ -77,7 +77,7 @@ fun FormScreen(
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Oblicz BMI")
+            Text("Calculate BMI")
         }
     }
 }

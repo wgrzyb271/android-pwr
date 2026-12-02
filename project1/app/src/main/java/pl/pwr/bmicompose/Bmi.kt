@@ -4,15 +4,15 @@ import androidx.compose.ui.graphics.Color
 
 fun calculateBmi(heightCm: Int, weightKg: Int): Float {
     val heightM = heightCm / 100f
-    // liczymy bmi
+    // standard formula: kg / m^2
     return weightKg / (heightM * heightM)
 }
 
 fun bmiCategory(bmi: Float): String = when {
-    bmi < 18.5f -> "Niedowaga"
-    bmi < 25f -> "Waga prawidłowa"
-    bmi < 30f -> "Nadwaga"
-    else -> "Otyłość"
+    bmi < 18.5f -> "Underweight"
+    bmi < 25f -> "Normal weight"
+    bmi < 30f -> "Overweight"
+    else -> "Obesity"
 }
 
 fun bmiColor(bmi: Float): Color = when {
@@ -24,27 +24,27 @@ fun bmiColor(bmi: Float): Color = when {
 
 fun bmiTips(bmi: Float): List<String> = when {
     bmi < 18.5f -> listOf(
-        "Jedz regularnie 5 posiłków dziennie.",
-        "Wybieraj produkty bogate w białko i zdrowe tłuszcze.",
-        "Dodaj trening siłowy, aby budować masę mięśniową.",
-        "Skonsultuj się z dietetykiem."
+        "Eat 5 regular meals a day.",
+        "Choose foods rich in protein and healthy fats.",
+        "Add strength training to build muscle.",
+        "Talk to a dietitian."
     )
     bmi < 25f -> listOf(
-        "Utrzymuj obecne nawyki żywieniowe.",
-        "Ruszaj się min. 150 minut tygodniowo.",
-        "Pij ok. 2 litry wody dziennie.",
-        "Dbaj o 7–8 godzin snu."
+        "Keep your current eating habits.",
+        "Stay active for at least 150 minutes a week.",
+        "Drink about 2 liters of water a day.",
+        "Get 7–8 hours of sleep."
     )
     bmi < 30f -> listOf(
-        "Ogranicz słodycze i słodzone napoje.",
-        "Codziennie spaceruj min. 30 minut.",
-        "Jedz więcej warzyw i produktów pełnoziarnistych.",
-        "Kontroluj wielkość porcji."
+        "Cut down on sweets and sugary drinks.",
+        "Walk at least 30 minutes every day.",
+        "Eat more vegetables and whole grains.",
+        "Watch your portion sizes."
     )
     else -> listOf(
-        "Skonsultuj się z lekarzem lub dietetykiem.",
-        "Wprowadzaj zmiany stopniowo – małymi krokami.",
-        "Wybierz aktywność o niskim obciążeniu stawów (pływanie, rower).",
-        "Prowadź dzienniczek posiłków."
+        "Talk to a doctor or dietitian.",
+        "Make changes gradually, in small steps.",
+        "Pick low-impact activities (swimming, cycling).",
+        "Keep a food diary."
     )
 }

@@ -1,22 +1,22 @@
-# Kalkulator BMI – Projekt 1 (Jetpack Compose)
+# BMI Calculator – Project 1 (Jetpack Compose)
 
-Programowanie mobilne – Android, PWr
-Autor: Wojciech Grzybowski
+Mobile programming – Android, Wrocław University of Science and Technology
+Author: Wojciech Grzybowski
 
-Prosta aplikacja w Jetpack Compose, która liczy BMI.
+A simple Jetpack Compose app that calculates BMI.
 
-Ekrany:
-1. Start – tytuł projektu, autor, przycisk "Rozpocznij"
-2. Formularz – imię, wzrost i waga (suwaki), przycisk "Oblicz BMI"
-3. Wynik – BMI i kategoria
-4. Porady – lista porad do odhaczenia
+Screens:
+1. Start – project title, author, "Start" button
+2. Form – name, height and weight (sliders), "Calculate BMI" button
+3. Result – BMI and category
+4. Tips – a list of tips to check off
 
-Dane między ekranami są przekazywane przez argumenty w nawigacji (Navigation Compose):
-- formularz -> wynik: imię, wzrost, waga
-- wynik -> porady: imię, bmi
+Data is passed between screens as navigation arguments (Navigation Compose):
+- form -> result: name, height, weight
+- result -> tips: name, bmi
 
-## Zrzuty ekranu
+## Screenshots
 
-| Start | Formularz | Wynik | Porady |
+| Start | Form | Result | Tips |
 |---|---|---|---|
 | ![](screenshots/1_start.png) | ![](screenshots/2_formularz.png) | ![](screenshots/3_wynik.png) | ![](screenshots/4_porady.png) |

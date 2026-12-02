@@ -23,7 +23,7 @@ fun AppNavigation() {
         composable("form") {
             FormScreen(
                 onCalculate = { name, height, weight ->
-                    // przejscie do wyniku
+                    // pass the form data to the result screen
                     navController.navigate("result/$name/$height/$weight")
                 },
                 onBack = { navController.popBackStack() }

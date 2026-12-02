@@ -27,7 +27,7 @@ import pl.pwr.bmicompose.ui.theme.BmiComposeTheme
 
 const val AUTHOR_FIRST_NAME = "Wojciech"
 const val AUTHOR_LAST_NAME = "Grzybowski"
-const val PROJECT_TITLE = "Projekt 1: Jetpack Compose – Kalkulator BMI"
+const val PROJECT_TITLE = "Project 1: Jetpack Compose – BMI Calculator"
 
 @Composable
 fun StartScreen(onStartClick: () -> Unit) {
@@ -60,11 +60,11 @@ fun StartScreen(onStartClick: () -> Unit) {
 
         Spacer(Modifier.height(24.dp))
 
-        Text("Autor", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Author", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text("$AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
         Text(
-            "Aplikacja oblicza BMI na podstawie wzrostu i wagi oraz pokazuje proste porady.",
+            "The app calculates your BMI from height and weight and shows simple tips.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
@@ -72,7 +72,7 @@ fun StartScreen(onStartClick: () -> Unit) {
         Spacer(Modifier.height(32.dp))
 
         Button(onClick = onStartClick, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Rozpocznij", fontSize = 18.sp)
+            Text("Start", fontSize = 18.sp)
         }
     }
 }
