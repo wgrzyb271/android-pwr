@@ -26,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import pl.pwr.dioda.ui.theme.Gray
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // Wspolny uklad ekranow: przycisk "Wroc", tytul, szary podtytul, linia i przewijana tresc.
 @Composable
@@ -82,3 +85,17 @@ fun ReadoutRow(label: String, value: String) {
 fun HintText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
 }
+
+// komunikat zamiast odczytu, jak "Brak danych z sensora" w projekcie 2
+@Composable
+fun NoDataMessage(title: String, hint: String) {
+    Column(modifier = Modifier.padding(vertical = 24.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        HintText(hint)
+    }
+}
+
+// czas z bazy (ms od 1970) jako godzina w strefie telefonu
+fun formatTime(millis: Long): String =
+    SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(millis))
