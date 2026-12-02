@@ -68,8 +68,8 @@ adb emu sensor set gyroscope 0.5:-1:2
 
 | Start | List | Accelerometer |
 |---|---|---|
-| ![](screenshots/1_start.png) | ![](screenshots/2_lista.png) | ![](screenshots/3_akcelerometr.png) |
+| ![](screenshots/1_start.png) | ![](screenshots/2_list.png) | ![](screenshots/3_accelerometer.png) |
 
 | Compass | Light | Gyroscope |
 |---|---|---|
-| ![](screenshots/4_kompas.png) | ![](screenshots/5_swiatlo.png) | ![](screenshots/6_zyroskop.png) |
+| ![](screenshots/4_compass.png) | ![](screenshots/5_light.png) | ![](screenshots/6_gyroscope.png) |
