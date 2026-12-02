@@ -65,7 +65,7 @@ fun ScreenLayout(
     }
 }
 
-// np. "Urządzenie   Pixel 10 Pro" - wartosc czcionka o stalej szerokosci, jak odczyty w projekcie 2
+// np. "Telefon   Pixel 10 Pro" - wartosc czcionka o stalej szerokosci
 @Composable
 fun ReadoutRow(label: String, value: String) {
     Row(
@@ -86,7 +86,7 @@ fun HintText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
 }
 
-// komunikat zamiast odczytu, jak "Brak danych z sensora" w projekcie 2
+// komunikat zamiast odczytu, gdy nie ma czego pokazac
 @Composable
 fun NoDataMessage(title: String, hint: String) {
     Column(modifier = Modifier.padding(vertical = 24.dp)) {

@@ -40,7 +40,7 @@ fun RemoteScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .height(96.dp)
         ) {
-            Text(if (on) "WYŁĄCZ" else "WŁĄCZ", style = MaterialTheme.typography.headlineLarge)
+            Text(if (on) "Wyłącz" else "Włącz", style = MaterialTheme.typography.headlineLarge)
         }
 
         Spacer(Modifier.height(24.dp))
