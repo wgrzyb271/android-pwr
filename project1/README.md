@@ -3,7 +3,7 @@
 Mobile programming – Android, Wrocław University of Science and Technology
 Author: Wojciech Grzybowski
 
-A simple Jetpack Compose app that calculates BMI.
+A simple Jetpack Compose app that calculates BMI. You enter your name, height and weight, and the app shows your BMI with its category and a list of tips. The data is passed between screens as navigation arguments.
 
 Screens:
 1. Start – project title, author, "Start" button
@@ -11,12 +11,12 @@ Screens:
 3. Result – BMI and category
 4. Tips – a list of tips to check off
 
-Data is passed between screens as navigation arguments (Navigation Compose):
-- form -> result: name, height, weight
-- result -> tips: name, bmi
-
 ## Screenshots
 
-| Start | Form | Result | Tips |
-|---|---|---|---|
-| ![](screenshots/1_start.png) | ![](screenshots/2_form.png) | ![](screenshots/3_result.png) | ![](screenshots/4_tips.png) |
+| Start | Form |
+|---|---|
+| ![](screenshots/1_start.png) | ![](screenshots/2_form.png) |
+
+| Result | Tips |
+|---|---|
+| ![](screenshots/3_result.png) | ![](screenshots/4_tips.png) |
