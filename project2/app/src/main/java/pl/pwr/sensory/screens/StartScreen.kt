@@ -1,13 +1,7 @@
 package pl.pwr.sensory.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,10 +11,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pl.pwr.sensory.ui.theme.Gray
 import pl.pwr.sensory.ui.theme.SensoryTheme
-
-const val AUTHOR_FIRST_NAME = "Wojciech"
-const val AUTHOR_LAST_NAME = "Grzybowski"
-const val PROJECT_TITLE = "Project 2: Sensors"
 
 @Composable
 fun StartScreen(onStartClick: () -> Unit) {
@@ -33,7 +23,7 @@ fun StartScreen(onStartClick: () -> Unit) {
     ) {
         Spacer(Modifier.height(48.dp))
 
-        Text(PROJECT_TITLE, style = MaterialTheme.typography.headlineLarge)
+        Text("Project 2: Sensors", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
         Text(
             "The app shows data from the accelerometer, magnetometer, light sensor and gyroscope. " +
@@ -42,7 +32,7 @@ fun StartScreen(onStartClick: () -> Unit) {
         )
 
         Spacer(Modifier.height(32.dp))
-        Text("Author: $AUTHOR_FIRST_NAME $AUTHOR_LAST_NAME", style = MaterialTheme.typography.titleMedium)
+        Text("Author: Wojciech Grzybowski", style = MaterialTheme.typography.titleMedium)
         Text("Mobile programming - Android, Wrocław University of Science and Technology", style = MaterialTheme.typography.bodyMedium, color = Gray)
 
         Spacer(Modifier.weight(1f))
@@ -50,9 +40,7 @@ fun StartScreen(onStartClick: () -> Unit) {
         Button(
             onClick = onStartClick,
             shape = MaterialTheme.shapes.small,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
+            modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
             Text("Next", style = MaterialTheme.typography.labelMedium)
         }

@@ -25,16 +25,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.pwr.sensory.sensors.rememberSensorValues
-import pl.pwr.sensory.ui.theme.ColorX
-import pl.pwr.sensory.ui.theme.ColorY
-import pl.pwr.sensory.ui.theme.ColorZ
-import pl.pwr.sensory.ui.theme.Gray
-import pl.pwr.sensory.ui.theme.LightGray
+import pl.pwr.sensory.ui.theme.*
 import kotlin.math.sqrt
 
-private const val HISTORY_SIZE = 200 // how many recent samples the chart shows
-private const val RANGE = 20 // y axis range: -20 to +20 m/s^2
-private val GUTTER = 28.dp // strip on the right for axis labels, so they don't cover the chart
+private const val HISTORY_SIZE = 200
+private const val RANGE = 20
+private val GUTTER = 28.dp // keep the axis labels clear of the trace
 
 private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
 
@@ -42,28 +38,17 @@ private val axisLabelStyle = TextStyle(color = Gray, fontSize = 10.sp, fontFamil
 fun AccelerometerScreen(onBack: () -> Unit) {
     val values = rememberSensorValues(Sensor.TYPE_ACCELEROMETER)
 
-    // sample history for the chart, each sample is [x, y, z]
     val history = remember { mutableStateListOf<FloatArray>() }
-    // runs on every new sample (values is a new array each time)
     LaunchedEffect(values) {
         if (values != null) {
             history.add(values)
-            if (history.size > HISTORY_SIZE) history.removeAt(0) // drop the oldest
+            if (history.size > HISTORY_SIZE) history.removeAt(0)
         }
     }
 
-    SensorScreenLayout(
-        title = "Accelerometer",
-        sensorName = "Sensor.TYPE_ACCELEROMETER, m/s²",
-        values = values,
-        onBack = onBack
-    ) { v ->
+    SensorScreenLayout("Accelerometer", "Sensor.TYPE_ACCELEROMETER, m/s²", values, onBack) { v ->
         val textMeasurer = rememberTextMeasurer()
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(260.dp)
-        ) {
+        Canvas(Modifier.fillMaxWidth().height(260.dp)) {
             drawGrid(textMeasurer)
             drawHistory(history, 0, ColorX)
             drawHistory(history, 1, ColorY)
@@ -82,7 +67,7 @@ fun AccelerometerScreen(onBack: () -> Unit) {
     }
 }
 
-// maps a value (-RANGE..+RANGE) to a y coordinate on the canvas
+// positive readings go up while canvas y grows down
 private fun DrawScope.valueToY(value: Float): Float {
     val clamped = value.coerceIn(-RANGE.toFloat(), RANGE.toFloat())
     return size.height / 2 - clamped / RANGE * (size.height / 2)
@@ -90,17 +75,14 @@ private fun DrawScope.valueToY(value: Float): Float {
 
 private fun DrawScope.drawGrid(textMeasurer: TextMeasurer) {
     val plotWidth = size.width - GUTTER.toPx()
-    // vertical lines every 50 samples, like graph paper
     for (i in 0..HISTORY_SIZE step 50) {
         val x = i * plotWidth / HISTORY_SIZE
         drawLine(LightGray, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
     }
-    // horizontal lines every 10 m/s^2, zero line darker
     for (v in -RANGE..RANGE step 10) {
         val y = valueToY(v.toFloat())
         drawLine(if (v == 0) Gray else LightGray, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
 
-        // label in the right strip (below the top line, so it stays inside the chart)
         val label = textMeasurer.measure(if (v > 0) "+$v" else "$v", axisLabelStyle)
         val labelY = if (v == RANGE) y + 2.dp.toPx() else y - label.size.height - 2.dp.toPx()
         drawText(label, topLeft = Offset(size.width - label.size.width - 4.dp.toPx(), labelY))
@@ -112,10 +94,9 @@ private fun DrawScope.drawHistory(history: List<FloatArray>, axis: Int, color: C
     val plotWidth = size.width - GUTTER.toPx()
     val stepX = plotWidth / (HISTORY_SIZE - 1)
     val path = Path()
-    history.forEachIndexed { i, sample ->
-        // newest sample always at the right edge, older ones move left
-        val x = plotWidth - (history.size - 1 - i) * stepX
-        val y = valueToY(sample[axis])
+    for (i in history.indices) {
+        val x = plotWidth - (history.lastIndex - i) * stepX
+        val y = valueToY(history[i][axis])
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
     drawPath(path, color, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
