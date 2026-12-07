@@ -10,8 +10,9 @@ Projects for the Android course, all written in Kotlin with Jetpack Compose. Eac
 | [project1](project1) | Jetpack Compose | BMI calculator – 4 screens, data passed between screens |
 | [project2](project2) | Sensors | accelerometer, magnetometer, light sensor and gyroscope, each with its own visualization drawn on `Canvas` |
 | [project3](project3) | Network transfer | turning an LED on and off through Firebase Realtime Database – one phone is the remote, the other lights its flashlight |
+| [project4](project4) | Final app | step counter + water intake counter with reminders – step sensor, 7-day history charts, WorkManager notifications |
 
-Every project has its own README with the list of screens and where things are in the code.
+Every project has its own README with the list of screens.
 
 ## Screenshots
 
@@ -44,6 +45,17 @@ Every project has its own README with the list of screens and where things are i
 <img src="project3/screenshots/4_remote.png" width="200" alt="Remote">
 <img src="project3/screenshots/5_lamp.png" width="200" alt="Lamp">
 <img src="project3/screenshots/6_history.png" width="200" alt="History">
+</p>
+
+### Project 4 – Steps and water (final app)
+
+<p>
+<img src="project4/screenshots/1_start.png" width="200" alt="Start">
+<img src="project4/screenshots/2_menu.png" width="200" alt="Menu">
+<img src="project4/screenshots/3_steps.png" width="200" alt="Steps">
+<img src="project4/screenshots/4_water.png" width="200" alt="Water">
+<img src="project4/screenshots/5_history.png" width="200" alt="History">
+<img src="project4/screenshots/6_settings.png" width="200" alt="Settings">
 </p>
 
 ## Building
