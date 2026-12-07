@@ -3,11 +3,7 @@ package pl.pwr.dioda.screens
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,8 +16,6 @@ import pl.pwr.dioda.ui.theme.Orange
 @Composable
 fun RemoteScreen(onBack: () -> Unit) {
     val led = rememberLed()
-    // the button toggles the state read from the database, not one kept on the phone -
-    // this way two remotes don't get out of sync
     val on = led?.on ?: false
 
     ScreenLayout(
@@ -36,9 +30,7 @@ fun RemoteScreen(onBack: () -> Unit) {
                 containerColor = if (on) Black else Orange,
                 contentColor = Background
             ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(96.dp)
+            modifier = Modifier.fillMaxWidth().height(96.dp)
         ) {
             Text(if (on) "Turn off" else "Turn on", style = MaterialTheme.typography.headlineLarge)
         }
@@ -51,11 +43,5 @@ fun RemoteScreen(onBack: () -> Unit) {
         ReadoutRow("Who", led?.by ?: "–")
         ReadoutRow("When", if (led == null) "–" else formatTime(led.at))
         HorizontalDivider()
-
-        Spacer(Modifier.height(12.dp))
-        HintText(
-            "The state below the button is read back from the database, so you can see the write went through. " +
-                "The Lamp screen can be open on another phone - it changes at the same moment."
-        )
     }
 }

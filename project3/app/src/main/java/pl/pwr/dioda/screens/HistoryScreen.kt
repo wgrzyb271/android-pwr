@@ -32,12 +32,8 @@ fun HistoryScreen(onBack: () -> Unit) {
                 "History is empty",
                 "Each press of the button on the Remote screen adds a new entry here."
             )
-            return@ScreenLayout
-        }
-
-        for (entry in history) {
-            HistoryRow(entry)
-            HorizontalDivider()
+        } else {
+            for (entry in history) HistoryRow(entry)
         }
     }
 }
@@ -46,20 +42,16 @@ fun HistoryScreen(onBack: () -> Unit) {
 private fun HistoryRow(entry: Led) {
     val monospace = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(formatTime(entry.at), style = monospace)
-        // fixed width, so the model column starts at the same place in every row
+        // fixed width keeps the phone models aligned
         Text(
             if (entry.on) "ON" else "OFF",
             style = monospace,
             color = if (entry.on) Orange else Gray,
-            modifier = Modifier
-                .padding(start = 16.dp)
-                .width(48.dp)
+            modifier = Modifier.padding(start = 16.dp).width(48.dp)
         )
         Text(
             entry.by,
@@ -69,4 +61,5 @@ private fun HistoryRow(entry: Led) {
             modifier = Modifier.weight(1f)
         )
     }
+    HorizontalDivider()
 }

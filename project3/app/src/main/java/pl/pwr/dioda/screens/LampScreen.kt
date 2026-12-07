@@ -1,21 +1,21 @@
 package pl.pwr.dioda.screens
 
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import pl.pwr.dioda.firebase.rememberLed
-import pl.pwr.dioda.torch.rememberTorch
 import pl.pwr.dioda.ui.theme.Black
 import pl.pwr.dioda.ui.theme.Gray
 import pl.pwr.dioda.ui.theme.LedOn
@@ -24,11 +24,21 @@ import pl.pwr.dioda.ui.theme.LightGray
 @Composable
 fun LampScreen(onBack: () -> Unit) {
     val led = rememberLed()
-    val torch = rememberTorch()
+    val cameraManager = LocalContext.current.getSystemService(CameraManager::class.java)
+    val cameraId = remember {
+        cameraManager.cameraIdList.firstOrNull { id ->
+            val camera = cameraManager.getCameraCharacteristics(id)
+            camera.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+        }
+    }
 
-    // the torch follows the database state; key led?.on - the effect runs only when the state changes
     LaunchedEffect(led?.on) {
-        if (led != null) torch?.set(led.on)
+        if (cameraId != null && led != null) cameraManager.setTorchMode(cameraId, led.on)
+    }
+    DisposableEffect(cameraId) {
+        onDispose {
+            if (cameraId != null) cameraManager.setTorchMode(cameraId, false)
+        }
     }
 
     ScreenLayout(
@@ -47,22 +57,16 @@ fun LampScreen(onBack: () -> Unit) {
         Text(if (led.on) "on" else "off", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(8.dp))
 
-        Diode(
-            on = led.on,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 48.dp)
-                .aspectRatio(1f)
-        )
+        Diode(led.on, Modifier.fillMaxWidth().padding(horizontal = 48.dp).aspectRatio(1f))
 
         Spacer(Modifier.height(16.dp))
         HorizontalDivider()
         ReadoutRow("Who", led.by)
         ReadoutRow("When", formatTime(led.at))
-        ReadoutRow("Flashlight", if (torch == null) "none" else if (led.on) "on" else "off")
+        ReadoutRow("Flashlight", if (cameraId == null) "none" else if (led.on) "on" else "off")
         HorizontalDivider()
 
-        if (torch == null) {
+        if (cameraId == null) {
             NoDataMessage(
                 "This phone has no flash",
                 "The LED lights up only on the screen. On a phone with a flash, the flashlight turns on too."
@@ -74,14 +78,13 @@ fun LampScreen(onBack: () -> Unit) {
     }
 }
 
-// led seen from above: circle with an outline, when on it has a few fading circles around it as a glow
 @Composable
 private fun Diode(on: Boolean, modifier: Modifier) {
     Canvas(modifier = modifier) {
         val radius = size.minDimension / 4
 
         if (on) {
-            // from the largest and faintest, each next one covers the previous one
+            // draw the glow from the outside in
             drawCircle(LedOn.copy(alpha = 0.10f), radius * 2.0f, center)
             drawCircle(LedOn.copy(alpha = 0.15f), radius * 1.6f, center)
             drawCircle(LedOn.copy(alpha = 0.25f), radius * 1.25f, center)

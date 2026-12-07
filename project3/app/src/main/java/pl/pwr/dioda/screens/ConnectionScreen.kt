@@ -11,8 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.google.firebase.Firebase
-import com.google.firebase.database.database
+import pl.pwr.dioda.firebase.getDatabaseUrl
 import pl.pwr.dioda.firebase.rememberConnected
 import pl.pwr.dioda.ui.theme.Black
 import pl.pwr.dioda.ui.theme.Gray
@@ -21,25 +20,24 @@ import pl.pwr.dioda.ui.theme.Orange
 @Composable
 fun ConnectionScreen(onBack: () -> Unit) {
     val connected = rememberConnected()
-    // database url from google-services.json (firebase_url)
-    val databaseUrl = Firebase.database.reference.toString()
+    val databaseUrl = getDatabaseUrl()
 
     ScreenLayout(
         title = "Connection",
         subtitle = "Firebase Realtime Database, /.info/connected",
         onBack = onBack
     ) {
-        val (status, color) = when (connected) {
-            null -> "checking…" to Gray
-            true -> "connected" to Black
-            false -> "no connection" to Orange
+        val status = when (connected) {
+            null -> "checking…"
+            true -> "connected"
+            false -> "no connection"
         }
+        val color = if (connected == null) Gray else if (connected) Black else Orange
         Text(status, style = MaterialTheme.typography.headlineLarge, color = color)
         Spacer(Modifier.height(16.dp))
 
         HorizontalDivider()
         Text("Database URL", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
-        // the url is long, so a separate line instead of ReadoutRow
         Text(
             databaseUrl,
             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),

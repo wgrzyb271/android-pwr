@@ -22,11 +22,8 @@ private val ColorScheme = lightColorScheme(
     outlineVariant = LightGray
 )
 
-private val AppShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(8.dp)
-)
+private val Corner = RoundedCornerShape(8.dp)
+private val AppShapes = Shapes(small = Corner, medium = Corner, large = Corner)
 
 @Composable
 fun DiodaTheme(content: @Composable () -> Unit) {

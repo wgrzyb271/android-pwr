@@ -11,16 +11,9 @@ import pl.pwr.dioda.ui.theme.DiodaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // the app always has a light background, so status bar icons are always dark
-        // (without it, in the phone's dark mode the icons were white and disappeared)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        )
-        setContent {
-            DiodaTheme {
-                AppNavigation()
-            }
-        }
+        // keep the system icons dark against the app's light background
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        setContent { DiodaTheme { AppNavigation() } }
     }
 }
