@@ -1,25 +1,10 @@
 package pl.pwr.krokiwoda.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +12,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import pl.pwr.krokiwoda.ui.theme.Gray
 
-// shared screen layout: "Back" button, title, gray subtitle, divider and scrollable content
+// layout shared by all inner screens: back button, title, subtitle and scrollable content
 @Composable
 fun ScreenLayout(
     title: String,
@@ -51,7 +36,6 @@ fun ScreenLayout(
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
         }
-        // scrolling, because not everything fits on smaller phones
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -77,18 +61,8 @@ fun ReadoutRow(label: String, value: String) {
     }
 }
 
-// gray description text under a readout
 @Composable
 fun HintText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = Gray)
 }
 
-// message instead of a readout when there is nothing to show
-@Composable
-fun NoDataMessage(title: String, hint: String) {
-    Column(modifier = Modifier.padding(vertical = 24.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        HintText(hint)
-    }
-}
