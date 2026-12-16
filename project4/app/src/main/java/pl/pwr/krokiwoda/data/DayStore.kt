@@ -44,8 +44,8 @@ fun canUndoWater(context: Context): Boolean = days(context).getString("lastPorti
 
 // 7 days, the oldest first and today last
 fun lastDays(context: Context): List<Day> {
-    return List(7) { index ->
-        val day = LocalDate.now().minusDays(6L - index).toString()
+    return (6L downTo 0L).map { daysAgo ->
+        val day = LocalDate.now().minusDays(daysAgo).toString()
         Day(day, getSteps(context, day), getWater(context, day))
     }
 }

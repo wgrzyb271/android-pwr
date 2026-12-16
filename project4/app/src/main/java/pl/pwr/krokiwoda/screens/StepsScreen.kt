@@ -30,15 +30,7 @@ fun StepsScreen(onBack: () -> Unit) {
     ScreenLayout(title = "Steps", subtitle = "today's steps and the daily goal", onBack = onBack) {
         Text("${reading.steps} steps", style = MaterialTheme.typography.headlineLarge)
 
-        // ring: gray full circle, orange arc for the part of the goal already done
-        Box(Modifier.align(Alignment.CenterHorizontally).size(184.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.matchParentSize().padding(6.dp)) {
-                val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
-                drawCircle(LightGray, style = stroke)
-                drawArc(Orange, startAngle = -90f, sweepAngle = progress.coerceAtMost(1f) * 360f, useCenter = false, style = stroke)
-            }
-            Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge)
-        }
+        ProgressRing(progress, Modifier.align(Alignment.CenterHorizontally))
 
         Spacer(Modifier.height(16.dp))
         HorizontalDivider()
@@ -53,5 +45,20 @@ fun StepsScreen(onBack: () -> Unit) {
                 Text("Grant")
             }
         }
+    }
+}
+
+// ring: gray full circle, orange arc for the part of the goal already done
+@Composable
+private fun ProgressRing(progress: Float, modifier: Modifier) {
+    Box(modifier.size(184.dp), contentAlignment = Alignment.Center) {
+        // padding = half of the line width, so the ring isn't cut off
+        Canvas(Modifier.matchParentSize().padding(6.dp)) {
+            val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
+            drawCircle(LightGray, style = stroke)
+            // -90 = start at the top
+            drawArc(Orange, startAngle = -90f, sweepAngle = progress.coerceAtMost(1f) * 360f, useCenter = false, style = stroke)
+        }
+        Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge)
     }
 }

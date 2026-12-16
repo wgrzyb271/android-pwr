@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,25 +56,38 @@ private fun HistoryChart(title: String, days: List<Day>, values: List<Int>, goal
     HintText("Daily goal $goal")
 
     val maximum = maxOf(goal, values.max())
-    val todayIndex = days.lastIndex // the list ends with today
     Canvas(Modifier.fillMaxWidth().height(100.dp)) {
-        val columnWidth = size.width / days.size
         val baseline = size.height - 1.dp.toPx()
+        // 8 dp of free space at the top
         val chartHeight = baseline - 8.dp.toPx()
-
-        // light background behind today's column
-        drawRect(Orange.copy(alpha = 0.12f), Offset(columnWidth * todayIndex, 0f), Size(columnWidth, baseline))
-        for ((index, value) in values.withIndex()) {
-            val barHeight = chartHeight * value / maximum
-            val color = if (index == todayIndex) Orange else Gray.copy(alpha = 0.75f)
-            drawRect(color, Offset(columnWidth * (index + 0.2f), baseline - barHeight), Size(columnWidth * 0.6f, barHeight))
-        }
-        drawLine(LightGray, Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
-
-        val goalY = baseline - chartHeight * goal / maximum
-        val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
-        drawLine(Black, Offset(0f, goalY), Offset(size.width, goalY), 1.dp.toPx(), pathEffect = dashes)
+        drawBars(values, maximum, baseline, chartHeight)
+        drawGoalLine(baseline - chartHeight * goal / maximum)
     }
+    DayLabels(days)
+}
+
+// today's background, the bars and the bottom line
+private fun DrawScope.drawBars(values: List<Int>, maximum: Int, baseline: Float, chartHeight: Float) {
+    val columnWidth = size.width / values.size
+    val todayIndex = values.lastIndex // the list ends with today
+    // light background behind today's column
+    drawRect(Orange.copy(alpha = 0.12f), Offset(columnWidth * todayIndex, 0f), Size(columnWidth, baseline))
+    for ((index, value) in values.withIndex()) {
+        val barHeight = chartHeight * value / maximum
+        val color = if (index == todayIndex) Orange else Gray.copy(alpha = 0.75f)
+        // a bar takes 60% of the column, 20% is free on each side
+        drawRect(color, Offset(columnWidth * (index + 0.2f), baseline - barHeight), Size(columnWidth * 0.6f, barHeight))
+    }
+    drawLine(LightGray, Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
+}
+
+private fun DrawScope.drawGoalLine(goalY: Float) {
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
+    drawLine(Black, Offset(0f, goalY), Offset(size.width, goalY), 1.dp.toPx(), pathEffect = dashes)
+}
+
+@Composable
+private fun DayLabels(days: List<Day>) {
     Row(Modifier.fillMaxWidth()) {
         for ((index, day) in days.withIndex()) {
             Text(
@@ -81,7 +95,7 @@ private fun HistoryChart(title: String, days: List<Day>, values: List<Int>, goal
                 modifier = Modifier.weight(1f).padding(top = 4.dp),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (index == todayIndex) FontWeight.Bold else FontWeight.Normal
+                fontWeight = if (index == days.lastIndex) FontWeight.Bold else FontWeight.Normal
             )
         }
     }

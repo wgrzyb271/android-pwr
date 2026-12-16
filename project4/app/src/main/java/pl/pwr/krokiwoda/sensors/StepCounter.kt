@@ -13,6 +13,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import pl.pwr.krokiwoda.data.*
 import kotlin.math.sqrt
 
+// m/s², a bit more than gravity (9.8)
+private const val STEP_THRESHOLD = 11.5f
+// 0.3 s, so one shake doesn't count twice
+private const val MIN_STEP_GAP_NS = 300_000_000L
+
 // sensorType is null when the phone has no usable sensor
 data class StepReading(
     val steps: Int,
@@ -42,39 +47,48 @@ fun rememberSteps(): StepReading {
 
     // without the permission the step sensor sends nothing, so the accelerometer is used instead
     val sensor = if (stepSensor != null && permissionGranted) stepSensor else accelerometer
-
-    LifecycleResumeEffect(sensor) {
-        var wasAbove = false
-        var lastStepTime = 0L
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) {
-                    steps = addCounterReading(context, event.values[0])
-                    return
-                }
-                // a step = the acceleration goes above 11.5 m/s² (a bit more than gravity)
-                val (x, y, z) = event.values
-                val above = sqrt(x * x + y * y + z * z) > 11.5f
-                // at most one step every 0.3 s, so one shake doesn't count twice
-                if (above && !wasAbove && event.timestamp - lastStepTime > 300_000_000L) {
-                    steps = getSteps(context, today()) + 1
-                    saveSteps(context, today(), steps)
-                    lastStepTime = event.timestamp
-                }
-                wasAbove = above
+    val detector = remember { StepDetector() }
+    if (sensor != null) {
+        ListenToSensor(sensor) { event ->
+            if (sensor.type == Sensor.TYPE_STEP_COUNTER) {
+                steps = addCounterReading(context, event.values[0])
+            } else if (detector.isStep(event)) {
+                steps = getSteps(context, today()) + 1
+                saveSteps(context, today(), steps)
             }
-
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-        if (sensor != null) {
-            sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-        }
-        onPauseOrDispose {
-            sensorManager.unregisterListener(listener)
         }
     }
 
     return StepReading(steps, sensor?.type, needsPermission, requestPermission)
+}
+
+// listens only while the screen is active, to save the battery
+@Composable
+private fun ListenToSensor(sensor: Sensor, onReading: (SensorEvent) -> Unit) {
+    val sensorManager = LocalContext.current.getSystemService(SensorManager::class.java)
+    LifecycleResumeEffect(sensor) {
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) = onReading(event)
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
+        onPauseOrDispose { sensorManager.unregisterListener(listener) }
+    }
+}
+
+private class StepDetector {
+    private var wasAbove = false
+    private var lastStepTime = 0L
+
+    // a step = the moment when the acceleration goes above the threshold
+    fun isStep(event: SensorEvent): Boolean {
+        val (x, y, z) = event.values
+        val above = sqrt(x * x + y * y + z * z) > STEP_THRESHOLD
+        val step = above && !wasAbove && event.timestamp - lastStepTime > MIN_STEP_GAP_NS
+        if (step) lastStepTime = event.timestamp
+        wasAbove = above
+        return step
+    }
 }
 
 // the permission exists only since Android 10
@@ -89,13 +103,11 @@ private fun addCounterReading(context: Context, raw: Float): Int {
     val prefs = context.getSharedPreferences("step_sensor", Context.MODE_PRIVATE)
     val lastRaw = prefs.getFloat("lastRaw", 0f)
 
-    val newSteps: Int
-    if (!prefs.contains("lastRaw") || prefs.getString("lastRawDate", null) != date) {
-        newSteps = 0 // first reading or a new day: only the starting point
-    } else if (raw < lastRaw) {
-        newSteps = raw.toInt() // the phone was restarted, the sensor started again from 0
-    } else {
-        newSteps = (raw - lastRaw).toInt()
+    val newSteps = when {
+        // first reading or a new day: only the starting point
+        prefs.getString("lastRawDate", null) != date -> 0
+        raw < lastRaw -> raw.toInt() // the phone was restarted, the sensor started again from 0
+        else -> (raw - lastRaw).toInt()
     }
 
     val total = getSteps(context, date) + newSteps

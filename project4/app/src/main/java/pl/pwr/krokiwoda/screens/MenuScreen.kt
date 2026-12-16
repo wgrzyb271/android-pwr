@@ -26,7 +26,7 @@ fun MenuScreen(onOpen: (route: String) -> Unit) {
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground)
 
-        // the last argument is the route of the screen (AppNavigation.kt)
+        // onOpen gets the route of the screen (AppNavigation.kt)
         MenuRow("Steps", "today's steps and the daily goal") { onOpen("steps") }
         MenuRow("Water", "mark what you drank today") { onOpen("water") }
         MenuRow("History", "last 7 days") { onOpen("history") }
